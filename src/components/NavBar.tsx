@@ -63,14 +63,14 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
                         sx={drawerItemStyles} 
                         onClick={handleDrawerToggle}
                         to="/">
-          <ListItemText primary="Home" />
+          <ListItemText primary="Начало" />
         </ListItemButton>
         <Divider />
         <ListItemButton component={NavLink}
                         sx={drawerItemStyles} 
                         onClick={handleDrawerToggle}
                         to="/reports">
-          <ListItemText primary="Reports" />
+          <ListItemText primary="Отчети" />
         </ListItemButton>
         <Divider />
         {user.isAdmin && (
@@ -79,14 +79,14 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
                             sx={drawerItemStyles} 
                             onClick={handleDrawerToggle}
                             to="/add-stock">
-              <ListItemText primary="Add Stock" />
+              <ListItemText primary="Добави стока" />
             </ListItemButton>
             <Divider />
             <ListItemButton component={NavLink} 
                             sx={drawerItemStyles} 
                             onClick={handleDrawerToggle}
                             to="/add-user">
-              <ListItemText primary="Add User" />
+              <ListItemText primary="Добави потребител" />
             </ListItemButton>
             <Divider />
           </>

@@ -2,7 +2,7 @@ import { Timestamp } from 'firebase/firestore';
 import { Report, Sell } from '../utils/interfaces';
 import { getSells } from './firebaseService';
 
-export const generateReport = async (date: Date): Promise<Report> => {
+export const generateReport = async (date: Date, user: string): Promise<Report> => {
   try {
     const searchDate = date.toDateString();
     let sells: Sell[] = await getSells();
@@ -18,6 +18,7 @@ export const generateReport = async (date: Date): Promise<Report> => {
       date: Timestamp.fromDate(date),
       issueDate: Timestamp.fromDate(new Date()),
       profit: totalProfit,
+      issuedBy: user,
     };
 
     return report;

@@ -37,7 +37,7 @@ const App: React.FC = () => {
         {isLoggedIn ? (
             <>
               <Route path="/" element={<Home user={user}/>} />
-              <Route path="/reports" element={<Reports />} />
+              <Route path="/reports" element={<Reports user={user} />} />
               {user.isAdmin && (
                 <>
                   <Route path="/add-stock" element={<AddStock />} />
