@@ -1,5 +1,5 @@
 import { auth, db } from '../firebaseConfig';
-import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, getAuth } from 'firebase/auth';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { collection, addDoc, getDocs, getDoc, query, where, Timestamp, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { FirestoreUser, Item, Report } from '../utils/interfaces';
 
@@ -27,7 +27,6 @@ export const signIn = async (email: string, password: string) => {
     try {
         const userCredential = await signInWithEmailAndPassword(auth, email, password);
         const dbUser = await getUserByEmail(userCredential.user.email);
-        const accessToken = await userCredential.user.getIdToken();
 
         const currentUser = await formCurrentUser(dbUser!)
         localStorage.setItem("auth", JSON.stringify(currentUser));
@@ -42,7 +41,6 @@ export const signIn = async (email: string, password: string) => {
 export const signUp = async (email: string, password: string, username: string, isAdmin: boolean) => {
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        const accessToken = await userCredential.user.getIdToken();
 
         const docRef = await addDoc(collection(db, 'Users'), { username, email, isAdmin });
         const docSnap = await getDoc(docRef);
