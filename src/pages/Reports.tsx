@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Typography, Accordion, AccordionSummary, AccordionDetails, List, ListItem, ListItemText, Button, TextField, Modal, Divider, IconButton } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { addReport, deleteReport, getReports, getSells } from '../services/firebaseService';
-import { Report, Sell } from '../utils/interfaces';
+import { Report, Sell, HomeProps } from '../utils/interfaces';
 import { generateReport } from '../services/reportsService';
 import DatePicker from 'react-datepicker';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -12,7 +12,7 @@ import { toast, ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
 
 
-const Reports: React.FC = () => {
+const Reports: React.FC<HomeProps> = ({ user }) => {
   const [reports, setReports] = useState<Report[]>([]);
   const [sells, setSells] = useState<Sell[]>([]);
   const [loading, setLoading] = useState(true);
@@ -42,13 +42,13 @@ const Reports: React.FC = () => {
   const handleGenerateReport = async () => {
     if (selectedDate) {
       try {
-        const newReport = await generateReport(selectedDate);
+        const newReport = await generateReport(selectedDate, user.name);
         setGeneratedReport(newReport);
-        console.log('Report generated successfully:', newReport);
         handleOpen();
-
       } catch (error) {
-        console.error('Error generating report:', error);
+        toast.error(ERROR_MESSAGES.default, {
+          position: "top-center",
+      });
       }
     }
   };
@@ -185,6 +185,10 @@ const Reports: React.FC = () => {
                             hour: 'numeric',
                             minute: 'numeric',
                         })}            
+                </Typography>
+                <Divider sx={{mb: 1, mt: 1}} />
+                <Typography sx={{ paddingTop: '7px' }}>
+                    Създаден от: {report.issuedBy}           
                 </Typography>
                 <Divider sx={{mb: 1, mt: 1}} />
                 <Typography sx={{ paddingTop: '7px' }}>

@@ -144,7 +144,8 @@ export const addReport = async (report: Report) => {
         const reportDTO = {
             date: report.date,
             issueDate: report.issueDate,
-            profit: report.profit
+            profit: report.profit,
+            issuedBy: report.issuedBy,
         }
         const docRef = await addDoc(collection(db, 'Reports'), reportDTO);
         return docRef.id;

@@ -48,6 +48,7 @@ export interface Report {
   id: string;
   date: Timestamp;
   issueDate: Timestamp;
+  issuedBy: string;
   profit: number;
 }
 
