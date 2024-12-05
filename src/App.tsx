@@ -1,0 +1,57 @@
+import React, { useEffect, useState } from 'react';
+import { BrowserRouter as Router, Route, Routes, Navigate } from 'react-router-dom';
+import { DEFAULT_USER_STATE } from './utils/constants';
+import NavBar from './components/NavBar';
+import Home from './pages/Home';
+import AddStock from './pages/AddStock';
+import AddUser from './pages/AddUser';
+import PageNotFound from './pages/PageNotFound';
+import SignIn from './pages/SignIn';
+import Reports from './pages/Reports';
+
+const App: React.FC = () => {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [user, setUser] = useState(DEFAULT_USER_STATE);
+
+  useEffect(() => {
+    const authData = localStorage.getItem("auth");
+    const currentUser = authData ? JSON.parse(authData) : null;
+    if (currentUser?.user?.isLogged) {
+      setIsLoggedIn(true);
+      setUser(currentUser.user);
+    } else {
+      setIsLoggedIn(false);
+    } 
+  }, []);
+
+  useEffect(() => {
+    user.isLogged ? setIsLoggedIn(true) : setIsLoggedIn(false);
+  }, [user]);
+
+
+  return (
+    <Router>
+      {isLoggedIn && <NavBar user={user} setUser={setUser}/>}
+      <Routes>
+        <Route path="/sign-in" element={isLoggedIn ? <Navigate to="/" /> : <SignIn user={user} setUser={setUser} />} />
+        {isLoggedIn ? (
+            <>
+              <Route path="/" element={<Home user={user}/>} />
+              <Route path="/reports" element={<Reports />} />
+              {user.isAdmin && (
+                <>
+                  <Route path="/add-stock" element={<AddStock />} />
+                  <Route path="/add-user" element={<AddUser />} />
+                </>
+              )}
+              <Route path="*" element={<PageNotFound />} />
+            </>
+          ) : (
+            <Route path="*" element={<Navigate to="/sign-in" />} />
+          )}
+      </Routes>
+    </Router>
+  );
+};
+
+export default App;

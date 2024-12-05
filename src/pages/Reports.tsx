@@ -1,0 +1,219 @@
+import React, { useEffect, useState } from 'react';
+import { Box, Typography, Accordion, AccordionSummary, AccordionDetails, List, ListItem, ListItemText, Button, TextField, Modal, Divider, IconButton } from '@mui/material';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { addReport, deleteReport, getReports, getSells } from '../services/firebaseService';
+import { Report, Sell } from '../utils/interfaces';
+import { generateReport } from '../services/reportsService';
+import DatePicker from 'react-datepicker';
+import DeleteIcon from '@mui/icons-material/Delete';
+import 'react-datepicker/dist/react-datepicker.css';
+import { ERROR_MESSAGES } from '../utils/constants';
+import { toast, ToastContainer } from 'react-toastify';
+import { Timestamp } from 'firebase/firestore';
+
+
+const Reports: React.FC = () => {
+  const [reports, setReports] = useState<Report[]>([]);
+  const [sells, setSells] = useState<Sell[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
+  const [generatedReport, setGeneratedReport] = useState<Report | null>(null);
+  const [open, setOpen] = useState(false);
+
+    const handleOpen = () => setOpen(true);
+    const handleClose = () => setOpen(false);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const reportsData = await getReports();
+      const sellsData = await getSells();
+      setReports(reportsData.sort((a, b) => b.date.seconds - a.date.seconds));
+      setSells(sellsData.sort((a, b) => b.date.seconds - a.date.seconds));
+      setLoading(false);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
+  };
+
+  const handleGenerateReport = async () => {
+    if (selectedDate) {
+      try {
+        const newReport = await generateReport(selectedDate);
+        setGeneratedReport(newReport);
+        console.log('Report generated successfully:', newReport);
+        handleOpen();
+
+      } catch (error) {
+        console.error('Error generating report:', error);
+      }
+    }
+  };
+
+  const handleSaveReport = async () => {
+    if (window.confirm('Сигурни ли сте, че искате да запазите този отчет?')) {
+        try {
+            await addReport(generatedReport!);
+            handleClose();
+            fetchData();
+            toast.success('Успешно запазен отчет.', {
+                position: "top-center",
+            });
+        } catch (error) {
+            toast.error(ERROR_MESSAGES.default, {
+                position: "top-center",
+            });
+        }
+    }
+  }
+
+  const handleDelete = async (reportId: string) => {
+    if (window.confirm('Сигурни ли сте, че искате да изтриете този отчет?')) {
+        try {
+            await deleteReport(reportId);
+            fetchData();
+            toast.success('Успешно изтрит отчет.', {
+                position: "top-center",
+            });
+        } catch (error) {
+            toast.error(ERROR_MESSAGES.default, {
+                position: "top-center",
+            });
+        }
+    }
+  }
+
+  const getSellsForDate = (date: Timestamp) => {
+    return sells.filter((sell) => {
+        const sellDate = sell.date.toDate();
+        const searchDate = date.toDate();
+        return sellDate.getFullYear() === searchDate.getFullYear() && 
+                sellDate.getMonth() === searchDate.getMonth() && 
+                sellDate.getMonth() === searchDate.getMonth();
+    });  
+    };
+
+  if (loading) {
+    return <Typography>Loading...</Typography>;
+  }
+
+  return (
+    <Box sx={{ p: 4 }}>
+      <Box sx={{display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': {alignItems: 'center', flexDirection: 'column'} }}>
+        <Typography variant="h4" component="h1" sx={{ '@media (max-width: 500px)': { mb: 2 } }}>
+            <strong>Отчети</strong>
+        </Typography>
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
+            <DatePicker
+            selected={selectedDate}
+            onChange={(date) => setSelectedDate(date)}
+            dateFormat="dd/MM/YYYY"
+            customInput={<TextField label="Select Date" />}
+            />
+            <Button variant="contained" color="primary" onClick={handleGenerateReport} sx={{ ml: 4 }}>
+                Генерирай отчет
+            </Button>
+        </Box>
+      </Box>
+      <Modal open={open} onClose={handleClose} sx={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
+        <Box sx={{ maxWidth: 400, maxHeight: 400, bgcolor: 'background.paper', borderRadius: '10px', boxShadow: 24, p: 4 }}>
+            <Typography variant="h4" component="h2">
+                <strong>Отчет</strong>
+            </Typography>
+            <Divider sx={{mb: 2, mt: 2}}/>
+            {generatedReport && (
+                <Box sx={{ mt: 2 }}>
+                    <Typography variant="h6">
+                        <strong>За:</strong> {new Date(generatedReport.date.seconds * 1000).toLocaleDateString('bg-BG', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'numeric',
+                            day: 'numeric'
+                        })}
+                    </Typography>
+                    <Divider sx={{mb: 1, mt: 1}}/>
+                    <Typography variant="h6">
+                        <strong>Изготвен на:</strong> {new Date().toLocaleDateString('bg-BG', {
+                            year: 'numeric',
+                            month: 'numeric',
+                            day: 'numeric',
+                            hour: 'numeric',
+                            minute: 'numeric',
+                        })}
+                    </Typography>
+                    <Divider sx={{mb: 1, mt: 1}}/>
+                    <Typography variant="h6">
+                        <strong>Печалба:</strong> {generatedReport.profit} лв.
+                    </Typography>
+                    <Divider sx={{mb: 1, mt: 1}}/>
+                </Box>
+            )}
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
+                <Button type="submit" variant="contained" color="primary" onClick={handleSaveReport}>
+                    Запази
+                </Button>
+                <Button type="button" variant="outlined" color="error" onClick={handleClose}>
+                    Затвори
+                </Button>
+            </Box>
+        </Box>
+      </Modal>
+      {reports.map(report => (
+        <Accordion key={report.id} sx={{borderRadius: '10px', mb: 1}}>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{border: 'none'}}>
+            <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { lignItems: 'center', flexDirection: 'column'}}}>
+                <IconButton onClick={() => handleDelete(report.id)} sx={{ color: 'red' }}>
+                    <DeleteIcon />
+                </IconButton>
+                <Typography sx={{ paddingTop: '7px' }}>
+                    За: {new Date(report.date.seconds * 1000).toLocaleDateString('bg-BG', {
+                            weekday: 'long',
+                            year: 'numeric',
+                            month: 'numeric',
+                            day: 'numeric'
+                        })}            
+                </Typography>
+                <Divider sx={{mb: 1, mt: 1}} />
+                <Typography sx={{ paddingTop: '7px' }}>
+                    Изготвен на: {new Date(report.issueDate.seconds * 1000).toLocaleString('bg-BG', {
+                            year: 'numeric',
+                            month: 'numeric',
+                            day: 'numeric',
+                            hour: 'numeric',
+                            minute: 'numeric',
+                        })}            
+                </Typography>
+                <Divider sx={{mb: 1, mt: 1}} />
+                <Typography sx={{ paddingTop: '7px' }}>
+                    <strong>Печалба: {report.profit} лв.</strong>
+                </Typography>
+            </Box>
+          </AccordionSummary>
+          <AccordionDetails>
+            <List>
+              {getSellsForDate(report.date).map(sell => (
+                <>
+                    <ListItem key={sell.id} sx={{display:'flex', justifyContent:'space-between'}}>
+                        <ListItemText primary={`Продукт: ${sell.itemName}`} sx={{width: '33%'}}/>
+                        <ListItemText primary={`Продаден в: ${new Date(sell.date.seconds * 1000).toLocaleString('bg-BG', {
+                            hour: 'numeric',
+                            minute: 'numeric',
+                        })}`}  sx={{width: '33%'}}/>
+                        <ListItemText primary={`Цена: ${sell.price} лв.`} sx={{display:'flex', justifyContent:'flex-end'}} />
+                    </ListItem>
+                    <Divider />
+                </>
+              ))}
+            </List>
+          </AccordionDetails>
+        </Accordion>
+      ))}
+      <ToastContainer />
+    </Box>
+  );
+};
+
+export default Reports;

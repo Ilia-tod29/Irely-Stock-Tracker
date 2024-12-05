@@ -1,0 +1,220 @@
+import React, { useEffect, useState } from 'react';
+import { Button, Typography, Box, TextField } from '@mui/material';
+import { Item, ItemFormProps } from '../utils/interfaces';
+import ImageSelector from '../components/ImageSelector';
+import {  getImages } from '../services/firebaseService';
+import { ERROR_MESSAGES } from '../utils/constants';
+import { toast, ToastContainer } from 'react-toastify';
+
+const formStyle = { 
+    display: 'flex', 
+    flexDirection: 'column', 
+    gap: 2, 
+    maxWidth: 400, 
+    margin: 'auto', 
+    mt: 5,
+    background:"#E5E5E5", 
+    padding:"30px",
+    borderRadius:"10px",
+    '@media (max-width: 500px)': {
+      mr: 5,
+      ml: 5,
+    }
+};
+
+const ItemForm: React.FC<ItemFormProps> = ({ 
+    formName,
+    defaultItem,
+    submitData,
+}) => {
+    const [selectedImage, setSelectedImage] = useState<string | null>(defaultItem.image !== '' ? defaultItem.image : null);
+    const [itemName, setItemName] = useState(defaultItem.name);
+    const [maxCapacity, setMaxCapacity] = useState(String(defaultItem.capacity));
+    const [price, setPrice] = useState(String(defaultItem.price));
+    const [availableImages, setAvailableImages] = useState<any>([]);
+    const [errors, setErrors] = useState({
+        image: false,
+        itemName: false,
+        maxCapacity: false,
+        price: false,
+    });
+    const [errorMessages, setErrorMessages] = useState({
+        maxCapacityErrorMessage: '',
+        priceErrorMessage: '',
+    });
+
+    useEffect(() => {
+        fetchImages()
+    }, [availableImages]);
+
+    const fetchImages = async () => {
+        const dbImages = await getImages();
+        const actualImages = dbImages.map((record) => {
+        return record.url;
+        })
+        setAvailableImages(actualImages);
+    }
+
+    // const onDrop = (acceptedFiles: File[]) => {
+    //   setFile(acceptedFiles[0]);
+    //   setErrors((prev) => ({ ...prev, file: false }));
+    // };
+
+    // const { getRootProps, getInputProps } = useDropzone({
+    //   onDrop,
+    //   accept: {
+    //     'image/webp': ['.webp'],
+    //   },
+    // });
+
+    // const dropZoneStyle = { 
+    //   border: '2px dashed #ccc', 
+    //   padding: 2, 
+    //   textAlign: 'center', 
+    //   cursor: 'pointer',
+    //   borderColor: errors.file ? 'red' : '#ccc',
+    // };
+
+    const handleChange = (event: any, errorProp: string, setter: Function) => {
+        setter(event!.target!.value);
+        let showError = event!.target!.value === "" ? true : false;
+        setErrors((prev) => ({ ...prev, [errorProp]: showError }));
+        setErrorMessages((prev) => ({...prev, [errorProp + "ErrorMessage"]: showError ? ERROR_MESSAGES.default : ''}));
+    }
+
+    const handleClear = () => {
+        setSelectedImage(null);
+        setItemName('');
+        setMaxCapacity('0');
+        setPrice('0');
+        setErrors({
+            image: false,
+            itemName: false,
+            maxCapacity: false,
+            price: false,
+        });
+        setErrorMessages({
+            maxCapacityErrorMessage: '',
+            priceErrorMessage: '',
+        });
+    };
+
+    const validateForm = () => {
+        const newErrors = {
+            image: selectedImage === null,
+            itemName: itemName === '',
+            maxCapacity: maxCapacity === '',
+            price: price === '',
+        };
+        const newErrorMessages = {
+            maxCapacityErrorMessage: maxCapacity === '' ? ERROR_MESSAGES.default : '',
+            priceErrorMessage: price === '' ? ERROR_MESSAGES.default : '',
+        }
+
+        if (parseFloat(maxCapacity) < 0) {
+            newErrors.maxCapacity = true;
+            newErrorMessages.maxCapacityErrorMessage = ERROR_MESSAGES.invalidNumber;
+        }
+
+        if (parseFloat(price) < 0) {
+            newErrors.price = true;
+            newErrorMessages.priceErrorMessage = ERROR_MESSAGES.invalidNumber;
+        }
+
+        setErrors(newErrors);
+        setErrorMessages(newErrorMessages);
+        if (newErrors.image) {
+            toast.error(ERROR_MESSAGES.selectAnImage, {
+                position: "top-center",
+            });
+        }
+
+        return !Object.values(newErrors).some((error) => error);
+    }
+
+    const handleSubmit = async (event: React.FormEvent) => {
+        event.preventDefault();
+        const isValid = validateForm();
+        if (isValid) {
+            const newItem: Item = {
+                id: '',
+                capacity: parseFloat(maxCapacity),
+                availableSamples: parseFloat(maxCapacity),
+                image: selectedImage!,
+                name: itemName,
+                price: parseFloat(price),
+            }
+
+            submitData(newItem);
+            handleClear();
+        }
+    };
+
+    return (
+        <Box component="form" onSubmit={handleSubmit} sx={formStyle}>
+            <Typography variant="h4" component="h1" sx={{ textAlign: 'center', mb: 2 }}>
+                {formName}
+            </Typography>
+            {/* <Box {...getRootProps()} sx={dropZoneStyle}>
+            <input {...getInputProps()} />
+            {file ? (
+            <Typography>{file.name}</Typography>
+            ) : (
+            <Typography>Drag 'n' drop a file here, or click to select a file</Typography>
+            )}
+            </Box> */}
+            <ImageSelector images={availableImages} onSelect={setSelectedImage} fetchImages={fetchImages}></ImageSelector>
+            {selectedImage && (
+                <Box sx={{ mt: 4, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
+                <Typography variant="h6" component="h2">
+                    Selected Image:
+                </Typography>
+                <img src={selectedImage} alt="Selected" style={{ width: '150px', marginTop: '10px' }} />
+                </Box>
+            )}
+            <TextField
+                label="Име на артикул"
+                value={itemName}
+                onChange={(e) => {
+                    handleChange(e, "itemName", setItemName);
+                }}
+                required
+                error={errors.itemName}
+                helperText={errors.itemName ? ERROR_MESSAGES.default : ''}
+            />
+            <TextField
+                label="Наличност"
+                value={maxCapacity}
+                onChange={(e) => {
+                    handleChange(e, "maxCapacity", setMaxCapacity);
+                }}
+                required
+                type="number"
+                error={errors.maxCapacity}
+                helperText={errorMessages.maxCapacityErrorMessage}
+            />
+            <TextField
+                label="Цена"
+                value={price}
+                onChange={(e) => {
+                    handleChange(e, "price", setPrice);
+                }}
+                required
+                type="number"
+                error={errors.price}
+                helperText={errorMessages.priceErrorMessage}
+            />
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Button type="submit" variant="contained" color="primary" onClick={handleSubmit}>
+                    Потвърди
+                </Button>
+                <Button type="button" variant="outlined" color="error" onClick={handleClear}>
+                    Изчисти
+                </Button>
+            </Box>
+            <ToastContainer />
+        </Box>
+    );
+};
+  
+export default ItemForm;

@@ -1,0 +1,154 @@
+import React from 'react';
+import { NavLink } from 'react-router-dom';
+import { AppBar, Toolbar, Typography, Button, Menu, MenuItem, IconButton, Drawer, List, ListItemButton, ListItemText, Box, Divider } from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
+import { DefaultProps } from '../utils/interfaces'; 
+import { signOutUser } from '../services/firebaseService';
+import { DEFAULT_USER_STATE } from '../utils/constants';
+
+const navLinkStyles = {
+    position: 'relative',
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      width: '100%',
+      height: '2px',
+      bottom: 0,
+      left: 0,
+      backgroundColor: 'white',
+      transform: 'scaleX(0)',
+      transformOrigin: 'bottom right',
+      transition: 'transform 0.25s ease-out',
+    },
+    '&:hover::after': {
+      transform: 'scaleX(1)',
+      transformOrigin: 'bottom left',
+    },
+    '&.active::after': {
+        transform: 'scaleX(1)',
+        transformOrigin: 'bottom left',
+    },
+  };
+
+  const drawerItemStyles = {
+    fontWeight: 'bold',
+    '&.active::after': {
+        transform: 'scaleX(1)',
+        transformOrigin: 'bottom left',
+    },
+  };
+
+const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
+  const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+
+  const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const handleClose = async () => {
+    setAnchorEl(null);
+  };
+
+  const handleDrawerToggle = () => {
+    setMobileOpen(!mobileOpen);
+  };
+
+  const drawer = (
+    <Box sx={{ backgroundColor: '#C9DFD3', height: '100%' }}>
+      <List>
+        <ListItemButton component={NavLink}
+                        sx={drawerItemStyles} 
+                        onClick={handleDrawerToggle}
+                        to="/">
+          <ListItemText primary="Home" />
+        </ListItemButton>
+        <Divider />
+        <ListItemButton component={NavLink}
+                        sx={drawerItemStyles} 
+                        onClick={handleDrawerToggle}
+                        to="/reports">
+          <ListItemText primary="Reports" />
+        </ListItemButton>
+        <Divider />
+        {user.isAdmin && (
+          <>
+            <ListItemButton component={NavLink}
+                            sx={drawerItemStyles} 
+                            onClick={handleDrawerToggle}
+                            to="/add-stock">
+              <ListItemText primary="Add Stock" />
+            </ListItemButton>
+            <Divider />
+            <ListItemButton component={NavLink} 
+                            sx={drawerItemStyles} 
+                            onClick={handleDrawerToggle}
+                            to="/add-user">
+              <ListItemText primary="Add User" />
+            </ListItemButton>
+            <Divider />
+          </>
+        )}
+      </List>
+    </Box>
+  );
+
+  return (
+    <AppBar position="static" sx={{background:"#41513B"}}>
+        <Toolbar>
+            <IconButton edge="start" color="inherit" aria-label="menu" onClick={handleDrawerToggle} sx={{ display: { xs: 'block', sm: 'none' } }}>
+                <MenuIcon />
+            </IconButton>
+            <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
+                <NavLink to="/" style={{height: '0px'}}>
+                    <img src="https://irely.bg/wp-content/uploads/2023/12/cropped-unnamed-1.png" alt="Logo" style={{ height: '80px', paddingTop: '10px' }} />
+                </NavLink>
+            </Typography>
+            <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
+                <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/">Начало</Button>
+                <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/reports">Отчети</Button>
+                {user.isAdmin && (
+                    <>
+                        <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/add-stock">Добави стока</Button>
+                        <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/add-user">Добави потребител</Button>
+                    </>
+                )}
+            </Box>
+            <Button color="inherit" onClick={handleMenu}>
+                {user.name}
+                {anchorEl ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+            </Button>
+            <Menu
+                anchorEl={anchorEl}
+                open={Boolean(anchorEl) && user != null}
+                onClose={handleClose}
+                sx={{ '& .MuiPaper-root': { backgroundColor: '#C9DFD3' } }}
+            >
+                <MenuItem onClick={async () => {
+                  handleClose()
+                  await signOutUser();
+                  setUser(DEFAULT_USER_STATE);
+                }} sx={{ backgroundColor: '#C9DFD3'}}>Изход</MenuItem>
+            </Menu>
+            <Drawer
+                variant="temporary"
+                open={mobileOpen}
+                onClose={handleDrawerToggle}
+                ModalProps={{
+                    keepMounted: true, // Better open performance on mobile.
+                }}
+                sx={{
+                    display: { xs: 'block', sm: 'none' },
+                    '& .MuiDrawer-paper': { boxSizing: 'border-box', width: 240 },
+                }}
+            >
+            {drawer}
+            </Drawer>
+        </Toolbar>
+    </AppBar>
+  );
+};
+
+export default NavBar;
