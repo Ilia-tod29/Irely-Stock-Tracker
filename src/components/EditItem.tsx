@@ -39,7 +39,7 @@ const EditItem: React.FC<EditItemProps> = ({ currentItem, fetchItems }) => {
       <IconButton onClick={handleOpen} sx={{ color: 'blue' }}>
         <EditIcon />
       </IconButton>
-      <Modal open={open} onClose={handleClose} sx={{maxWidth: 400, margin: 'auto'}}>
+      <Modal open={open} onClose={handleClose} sx={{maxWidth: 500, margin: 'auto', overflow: 'scroll'}}>
         <Box>
             <ItemForm formName='Обновяване на артикул' defaultItem={currentItem} submitData={handleSubmit}/>
         </Box>

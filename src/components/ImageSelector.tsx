@@ -3,19 +3,23 @@ import { Modal, Box, ImageList, ImageListItem, Button, Typography, useMediaQuery
 import { ImageSelectorProps } from '../utils/interfaces';
 import { addImage } from '../services/firebaseService';
 
-const modalStyle = {
-    position: 'absolute' as 'absolute',
-    top: '50%',
-    left: '50%',
-    transform: 'translate(-50%, -50%)',
-    width: '90%',
-    maxWidth: 600,
-    maxHeight: '80vh',
-    bgcolor: 'background.paper',
-    boxShadow: 24,
-    p: 4,
-    overflowY: 'auto',
-  };
+const formStyle = { 
+  display: 'flex', 
+  flexDirection: 'column', 
+  gap: 2, 
+  maxWidth: 600, 
+  margin: 'auto', 
+  mt: 2,
+  background:"#E5E5E5", 
+  padding:"30px",
+  borderRadius:"10px",
+  overflow: 'scroll',
+    '@media (max-width: 500px)': {
+    mr: 5,
+    ml: 5,
+    mb: 5
+  }
+};
   
   const ImageSelector: React.FC<ImageSelectorProps> = ({ images, onSelect }) => {
     const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -53,32 +57,34 @@ const modalStyle = {
     return (
       <div>
         <Button variant="outlined" color="secondary" onClick={handleOpen} sx={{width: '100%'}}>
-          Select Image*
+          Изберете снаимка*
         </Button>
-        <Modal open={open} onClose={handleClose}>
-          <Box sx={modalStyle}>
+        <Modal open={open} onClose={handleClose} sx={{overflow: 'scroll'}}>
+          <Box sx={formStyle}>
             <Typography variant="h5" component="h2" sx={{ mb: 2 }}>
-              Select an Image
+              Избиране на снимка
             </Typography>
             <Box sx={{ display: 'flex', gap: 2, mb: 2 }}>
-            <TextField
-              label="Image URL"
-              value={newImage}
-              onChange={(e) => setNewImage(e.target.value)}
-              fullWidth
-            />
-            <Button variant="contained" color="primary" onClick={handleUpload}>
-              Upload
-            </Button>
-          </Box>
+              <TextField
+                label="Адрес на снимката"
+                value={newImage}
+                onChange={(e) => setNewImage(e.target.value)}
+                fullWidth
+              />
+              <Button variant="contained" color="primary" onClick={handleUpload}>
+                Качване
+              </Button>
+            </Box>
             <ImageList cols={getCols()} gap={8}>
               {images.map((image, index) => (
-                <ImageListItem key={index} onClick={() => setSelectedImage(image)} sx={{ cursor: 'pointer', width: 190, height: 190 }}>
+                <ImageListItem key={index} onClick={() => setSelectedImage(image)} sx={{ display: 'flex', alignItems: 'center', cursor: 'pointer', width: '100%' }}>
                   <img
                     src={image}
                     alt={`img-${index}`}
                     style={{
-                      width: '100%',
+                      width: 190, 
+                      height: 190,
+                      padding: 'auto',
                       border: selectedImage === image ? '2px solid blue' : '2px solid transparent',
                     }}
                   />
@@ -86,11 +92,11 @@ const modalStyle = {
               ))}
             </ImageList>
             <Box sx={{ mt: 2, display: 'flex', justifyContent: 'space-between' }}>
-              <Button variant="outlined" color="secondary" onClick={handleClose}>
-                Cancel
-              </Button>
               <Button variant="contained" color="primary" onClick={handleSelect} disabled={!selectedImage}>
-                Select
+                Избери
+              </Button>
+              <Button variant="outlined" color="secondary" onClick={handleClose}>
+                Затвори
               </Button>
             </Box>
           </Box>
