@@ -29,7 +29,7 @@ const AddStock: React.FC = () => {
   }
 
   return (
-    <ItemForm formName='Добавяне на артикул' submitData={handleSubmit} defaultItem={getDefaultItem()}/>
+    <ItemForm formName='Добавяне на артикул' handleClose={undefined} submitData={handleSubmit} defaultItem={getDefaultItem()}/>
   );
 };
 

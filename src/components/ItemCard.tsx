@@ -15,7 +15,7 @@ const ItemCard: React.FC<ItemCardProps> = ({
     }) => {
 
     return (
-        <Card key={item.id} sx={{ width: 300, m: 3, '&:hover': { transform: 'scale(1.05)' }, transition: 'transform 0.3s' }}>
+        <Card key={item.id} sx={{ display: 'flex', flexDirection: 'column', width: 300, m: 3, '&:hover': { transform: 'scale(1.05)' }, transition: 'transform 0.3s' }}>
             {user.isAdmin && (<Box sx={{display: "flex", justifyContent: "space-between", mr: 1, ml: 1, mt: 1}}>
                 <EditItem currentItem={item} fetchItems={fetchItems}></EditItem>
                 <IconButton onClick={() => handleDelete(item.id)} sx={{ color: 'red' }}>

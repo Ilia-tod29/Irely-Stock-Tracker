@@ -15,8 +15,6 @@ const formStyle = {
   borderRadius:"10px",
   overflow: 'scroll',
     '@media (max-width: 500px)': {
-    mr: 5,
-    ml: 5,
     mb: 5
   }
 };
