@@ -197,7 +197,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
                 error={errors.itemName}
                 helperText={errors.itemName ? ERROR_MESSAGES.default : ''}
             />
-            <Box>
+            <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
                 <TextField
                     label="Сериен номер"
                     value={serialNumber}
@@ -208,7 +208,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
                     type="number"
                     error={errors.serialNumber}
                     helperText={errors.serialNumber ? ERROR_MESSAGES.default : ''}
-                    sx={{width: '91%', '@media (max-width: 500px)': {width: '87%'}}}
+                    sx={{width: '90%', '@media (max-width: 500px)': {width: '80%'}}}
                 />
                 <Tooltip title="Това число ще бъде използвано за подредбата на стоките." sx={{mt: 1}}>
                     <IconButton>
