@@ -30,7 +30,7 @@ const ItemCard: React.FC<ItemCardProps> = ({
                 sx={{width: "90%", display: "flex", margin: 'auto'}}
             />
             <CardContent>
-                <Typography gutterBottom variant="h5" component="div" sx={{display: "flex", justifyContent:"center"}}>
+                <Typography gutterBottom variant="h5" component="div" sx={{display: "flex", justifyContent:"center", textAlign: "center"}}>
                     {item.name}
                 </Typography>
                 <Typography variant="body1" color="text.secondary" sx={{display: "flex", justifyContent:"center" }}>

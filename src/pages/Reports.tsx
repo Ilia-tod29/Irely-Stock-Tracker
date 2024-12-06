@@ -92,11 +92,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
         const searchDate = date.toDate();
         return sellDate.getTime() <= searchDate.getTime();
     });  
-    };
-
-  if (loading) {
-    return <Typography>Loading...</Typography>;
-  }
+  };
 
   return (
     <Box sx={{ p: 4 }}>

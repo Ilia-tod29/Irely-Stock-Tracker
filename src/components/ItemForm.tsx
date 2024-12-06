@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Button, Typography, Box, TextField, IconButton, Tooltip } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
-import { Item, ItemFormProps } from '../utils/interfaces';
+import { Image, Item, ItemFormProps } from '../utils/interfaces';
 import ImageSelector from '../components/ImageSelector';
 import {  getImages } from '../services/firebaseService';
 import { ERROR_MESSAGES } from '../utils/constants';
@@ -35,7 +35,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
     const [maxCapacity, setMaxCapacity] = useState(String(defaultItem.capacity));
     const [price, setPrice] = useState(String(defaultItem.price));
     const [serialNumber, setSerialNumber] = useState(String(defaultItem.serialNumber));
-    const [availableImages, setAvailableImages] = useState<any>([]);
+    const [availableImages, setAvailableImages] = useState<Image[]>([]);
     const [errors, setErrors] = useState({
         image: false,
         itemName: false,
@@ -54,10 +54,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
 
     const fetchImages = async () => {
         const dbImages = await getImages();
-        const actualImages = dbImages.map((record) => {
-        return record.url;
-        })
-        setAvailableImages(actualImages);
+        setAvailableImages(dbImages.sort((a, b) => b.uploadTime.seconds - a.uploadTime.seconds));
     }
 
     // const onDrop = (acceptedFiles: File[]) => {
@@ -178,13 +175,13 @@ const ItemForm: React.FC<ItemFormProps> = ({
             <Typography>Drag 'n' drop a file here, or click to select a file</Typography>
             )}
             </Box> */}
-            <ImageSelector images={availableImages} onSelect={setSelectedImage} fetchImages={fetchImages}></ImageSelector>
+            <ImageSelector images={availableImages} formSelectedImage={selectedImage} onSelect={setSelectedImage} fetchImages={fetchImages}></ImageSelector>
             {selectedImage && (
                 <Box sx={{ mt: 4, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
-                <Typography variant="h6" component="h2">
-                    Избрана снимка:
-                </Typography>
-                <img src={selectedImage} alt="Selected" style={{ width: '150px', marginTop: '10px' }} />
+                    <Typography variant="h6" component="h2">
+                        Избрана снимка:
+                    </Typography>
+                    <img src={selectedImage} alt="Selected" style={{ width: '150px', marginTop: '10px' }} />
                 </Box>
             )}
             <TextField

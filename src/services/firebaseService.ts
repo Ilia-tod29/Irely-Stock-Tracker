@@ -1,7 +1,7 @@
 import { auth, db } from '../firebaseConfig';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { collection, addDoc, getDocs, getDoc, query, where, Timestamp, updateDoc, deleteDoc, doc } from 'firebase/firestore';
-import { FirestoreUser, Item, Report } from '../utils/interfaces';
+import { FirestoreUser, Image, Item, Report } from '../utils/interfaces';
 import { deleteCookie, setCookie } from '../utils/utils';
 
 const formCurrentUser = async (dbUser: FirestoreUser) => {
@@ -189,9 +189,9 @@ export const deleteReport = async (reportId: string) => {
     }
 };
 
-export const addImage = async (url: string) => {
+export const addImage = async (image: Image) => {
     try {
-        const docRef = await addDoc(collection(db, 'Images'), { url });
+        const docRef = await addDoc(collection(db, 'Images'), image);
         return docRef.id;
     } catch (error) {
         handlePermissionsDenied(error);
@@ -207,6 +207,16 @@ export const getImages = async () => {
             images.push({ id: doc.id, ...doc.data() });
     });
         return images;
+    } catch (error) {
+        handlePermissionsDenied(error);
+        throw error;
+    }
+};
+
+export const deleteImage = async (imageId: string) => {
+    try {
+        const itemRef = doc(db, 'Images', imageId);
+        await deleteDoc(itemRef);
     } catch (error) {
         handlePermissionsDenied(error);
         throw error;
