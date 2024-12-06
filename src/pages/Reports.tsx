@@ -92,7 +92,8 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
         const searchDate = date.toDate();
         return sellDate.getFullYear() === searchDate.getFullYear() && 
                 sellDate.getMonth() === searchDate.getMonth() && 
-                sellDate.getMonth() === searchDate.getMonth();
+                sellDate.getMonth() === searchDate.getMonth() &&
+                sellDate.getTime() <= searchDate.getTime();
     });  
     };
 
