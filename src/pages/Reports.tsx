@@ -199,13 +199,13 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
               {getSellsForDate(report.date).map(sell => (
                 <>
                     <ListItem key={sell.id} sx={{display:'flex', justifyContent:'space-between', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
-                        <ListItemText primary={`Продукт: ${sell.itemName}`} sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left'}}}/>
+                        <ListItemText primary={`Продукт: ${sell.itemName}`} sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
                         <ListItemText primary={`Продаден в: ${new Date(sell.date.seconds * 1000).toLocaleString('bg-BG', {
                             hour: 'numeric',
                             minute: 'numeric',
-                        })}`}  sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left'}}}/>
-                        <ListItemText primary={`Продаден от: ${sell.soldBy}`} sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left'}}}/>
-                        <ListItemText primary={`Цена: ${sell.price} лв.`} sx={{display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left'}}} />
+                        })}`}  sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
+                        <ListItemText primary={`Продаден от: ${sell.soldBy}`} sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
+                        <ListItemText primary={`Цена: ${sell.price} лв.`} sx={{display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}} />
                     </ListItem>
                     <Divider />
                 </>
