@@ -6,7 +6,7 @@ import ImageSelector from '../components/ImageSelector';
 import {  getImages } from '../services/firebaseService';
 import { ERROR_MESSAGES } from '../utils/constants';
 import { toast, ToastContainer } from 'react-toastify';
-import { Height } from '@mui/icons-material';
+import CloseIcon from '@mui/icons-material/Close';
 
 const formStyle = { 
     display: 'flex', 
@@ -28,6 +28,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
     formName,
     defaultItem,
     submitData,
+    handleClose,
 }) => {
     const [selectedImage, setSelectedImage] = useState<string | null>(defaultItem.image !== '' ? defaultItem.image : null);
     const [itemName, setItemName] = useState(defaultItem.name);
@@ -161,9 +162,14 @@ const ItemForm: React.FC<ItemFormProps> = ({
 
     return (
         <Box component="form" onSubmit={handleSubmit} sx={formStyle}>
-            <Typography variant="h4" component="h1" sx={{ textAlign: 'center', mb: 2 }}>
-                {formName}
-            </Typography>
+            <Box sx={{display: 'flex'}}>
+                <Typography variant="h4" component="h1" sx={{ textAlign: 'center', mb: 2 }}>
+                    {formName}
+                </Typography>
+                {handleClose ? <IconButton onClick={handleClose} sx={{ color: 'red', alignSelf: 'flex-start' }}>
+                    <CloseIcon />
+                </IconButton> : ''}
+            </Box>
             {/* <Box {...getRootProps()} sx={dropZoneStyle}>
             <input {...getInputProps()} />
             {file ? (
