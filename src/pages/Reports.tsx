@@ -200,13 +200,14 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
             <List>
               {getSellsForDate(report.date).map(sell => (
                 <>
-                    <ListItem key={sell.id} sx={{display:'flex', justifyContent:'space-between'}}>
-                        <ListItemText primary={`Продукт: ${sell.itemName}`} sx={{width: '33%'}}/>
+                    <ListItem key={sell.id} sx={{display:'flex', justifyContent:'space-between', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
+                        <ListItemText primary={`Продукт: ${sell.itemName}`} sx={{width: '25%', display:'flex', justifyContent:'center', '@media (max-width: 500px)': {width: '100%', justifyContent:'left'}}}/>
                         <ListItemText primary={`Продаден в: ${new Date(sell.date.seconds * 1000).toLocaleString('bg-BG', {
                             hour: 'numeric',
                             minute: 'numeric',
-                        })}`}  sx={{width: '33%'}}/>
-                        <ListItemText primary={`Цена: ${sell.price} лв.`} sx={{display:'flex', justifyContent:'flex-end'}} />
+                        })}`}  sx={{width: '25%', display:'flex', justifyContent:'center', '@media (max-width: 500px)': {width: '100%', justifyContent:'left'}}}/>
+                        <ListItemText primary={`Продаден от: ${sell.soldBy}`} sx={{width: '25%', display:'flex', justifyContent:'center', '@media (max-width: 500px)': {width: '100%', justifyContent:'left'}}}/>
+                        <ListItemText primary={`Цена: ${sell.price} лв.`} sx={{display:'flex', justifyContent:'center', '@media (max-width: 500px)': {width: '100%', justifyContent:'left'}}} />
                     </ListItem>
                     <Divider />
                 </>

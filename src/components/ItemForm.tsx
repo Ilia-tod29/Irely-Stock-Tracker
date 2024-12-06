@@ -1,18 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Typography, Box, TextField } from '@mui/material';
+import { Button, Typography, Box, TextField, IconButton, Tooltip } from '@mui/material';
+import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import { Item, ItemFormProps } from '../utils/interfaces';
 import ImageSelector from '../components/ImageSelector';
 import {  getImages } from '../services/firebaseService';
 import { ERROR_MESSAGES } from '../utils/constants';
 import { toast, ToastContainer } from 'react-toastify';
+import { Height } from '@mui/icons-material';
 
 const formStyle = { 
     display: 'flex', 
     flexDirection: 'column', 
     gap: 2, 
-    maxWidth: 400, 
+    maxWidth: 500, 
     margin: 'auto', 
-    mt: 5,
+    mt: 2,
     background:"#E5E5E5", 
     padding:"30px",
     borderRadius:"10px",
@@ -31,12 +33,14 @@ const ItemForm: React.FC<ItemFormProps> = ({
     const [itemName, setItemName] = useState(defaultItem.name);
     const [maxCapacity, setMaxCapacity] = useState(String(defaultItem.capacity));
     const [price, setPrice] = useState(String(defaultItem.price));
+    const [serialNumber, setSerialNumber] = useState(String(defaultItem.serialNumber));
     const [availableImages, setAvailableImages] = useState<any>([]);
     const [errors, setErrors] = useState({
         image: false,
         itemName: false,
         maxCapacity: false,
         price: false,
+        serialNumber: false,
     });
     const [errorMessages, setErrorMessages] = useState({
         maxCapacityErrorMessage: '',
@@ -87,11 +91,13 @@ const ItemForm: React.FC<ItemFormProps> = ({
         setItemName('');
         setMaxCapacity('0');
         setPrice('0');
+        setSerialNumber('0');
         setErrors({
             image: false,
             itemName: false,
             maxCapacity: false,
             price: false,
+            serialNumber: false,
         });
         setErrorMessages({
             maxCapacityErrorMessage: '',
@@ -105,10 +111,12 @@ const ItemForm: React.FC<ItemFormProps> = ({
             itemName: itemName === '',
             maxCapacity: maxCapacity === '',
             price: price === '',
+            serialNumber: serialNumber === '',            
         };
         const newErrorMessages = {
             maxCapacityErrorMessage: maxCapacity === '' ? ERROR_MESSAGES.default : '',
             priceErrorMessage: price === '' ? ERROR_MESSAGES.default : '',
+            serialNumberErrorMessage: serialNumber === '' ? ERROR_MESSAGES.default : '',
         }
 
         if (parseFloat(maxCapacity) < 0) {
@@ -143,6 +151,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
                 image: selectedImage!,
                 name: itemName,
                 price: parseFloat(price),
+                serialNumber: parseFloat(serialNumber),
             }
 
             submitData(newItem);
@@ -167,7 +176,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
             {selectedImage && (
                 <Box sx={{ mt: 4, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center' }}>
                 <Typography variant="h6" component="h2">
-                    Selected Image:
+                    Избрана снимка:
                 </Typography>
                 <img src={selectedImage} alt="Selected" style={{ width: '150px', marginTop: '10px' }} />
                 </Box>
@@ -182,6 +191,25 @@ const ItemForm: React.FC<ItemFormProps> = ({
                 error={errors.itemName}
                 helperText={errors.itemName ? ERROR_MESSAGES.default : ''}
             />
+            <Box>
+                <TextField
+                    label="Сериен номер"
+                    value={serialNumber}
+                    onChange={(e) => {
+                        handleChange(e, "serialNumber", setSerialNumber);
+                    }}
+                    required
+                    type="number"
+                    error={errors.serialNumber}
+                    helperText={errors.serialNumber ? ERROR_MESSAGES.default : ''}
+                    sx={{width: '91%', '@media (max-width: 500px)': {width: '87%'}}}
+                />
+                <Tooltip title="Това число ще бъде използвано за подредбата на стоките." sx={{mt: 1}}>
+                    <IconButton>
+                        <InfoOutlinedIcon sx={{ color: '#6c757d', width: '20px', height: '20px' }} />
+                    </IconButton>
+                </Tooltip>
+            </Box>
             <TextField
                 label="Наличност"
                 value={maxCapacity}

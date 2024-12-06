@@ -8,13 +8,14 @@ import AddUser from './pages/AddUser';
 import PageNotFound from './pages/PageNotFound';
 import SignIn from './pages/SignIn';
 import Reports from './pages/Reports';
+import { getCookie } from './utils/utils';
 
 const App: React.FC = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState(DEFAULT_USER_STATE);
 
   useEffect(() => {
-    const authData = localStorage.getItem("auth");
+    const authData = getCookie('auth')
     const currentUser = authData ? JSON.parse(authData) : null;
     if (currentUser?.user?.isLogged) {
       setIsLoggedIn(true);

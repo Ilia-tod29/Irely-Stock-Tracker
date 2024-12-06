@@ -14,6 +14,7 @@ const AddStock: React.FC = () => {
           image: item.image,
           name: item.name,
           price: item.price,
+          serialNumber: item.serialNumber,
       }
       await addItem(newItem);
       toast.success(`Продукт: ${item.name} беше успешно добавен.`, {
