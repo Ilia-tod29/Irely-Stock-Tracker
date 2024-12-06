@@ -42,6 +42,7 @@ export interface Item {
   availableSamples: number,
   capacity: number,
   price: number,
+  serialNumber: number,
 }
 
 export interface Report {
@@ -57,6 +58,7 @@ export interface Sell {
   date: Timestamp;
   itemName: string;
   price: number;
+  soldBy: string;
 }
 
 export interface ItemCardProps {

@@ -23,7 +23,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
 
   const fetchItems: () => Promise<Item[]> = async () => {
     const dbItems = await getItems();
-    setItems(dbItems);
+    setItems(dbItems.sort((a, b) => a.serialNumber - b.serialNumber));
     return dbItems;
   }
 
@@ -41,6 +41,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
         date: currentTime,
         itemName: currentItem!.name,
         price: currentItem!.price,
+        soldBy: user.name,
       })
 
       toast.success(`Успешно продаден продукт: ${currentItem?.name}`, {
@@ -72,6 +73,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
           date: currentTime,
           itemName: currentItem!.name,
           price: -currentItem!.price,
+          soldBy: user.name,
         })
   
         toast.success(`Успешнa отмяна на продаден продукт: ${currentItem?.name}`, {

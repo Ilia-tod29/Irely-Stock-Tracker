@@ -2,6 +2,7 @@ import { auth, db } from '../firebaseConfig';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { collection, addDoc, getDocs, getDoc, query, where, Timestamp, updateDoc, deleteDoc, doc } from 'firebase/firestore';
 import { FirestoreUser, Item, Report } from '../utils/interfaces';
+import { deleteCookie, setCookie } from '../utils/utils';
 
 const formCurrentUser = async (dbUser: FirestoreUser) => {
     const currentUser = {
@@ -16,8 +17,8 @@ const formCurrentUser = async (dbUser: FirestoreUser) => {
 }
 
 const handlePermissionsDenied = async (error: any) => {
-    if (error.code === 'permission-denied') {
-        localStorage.removeItem("auth");
+    if (error?.code === 'permission-denied') {
+        deleteCookie('auth');
         window.location.reload();
     }
 };
@@ -29,7 +30,8 @@ export const signIn = async (email: string, password: string) => {
         const dbUser = await getUserByEmail(userCredential.user.email);
 
         const currentUser = await formCurrentUser(dbUser!)
-        localStorage.setItem("auth", JSON.stringify(currentUser));
+        setCookie('auth', JSON.stringify(currentUser));
+
 
         return currentUser;
     } catch (error) {
@@ -56,7 +58,7 @@ export const signUp = async (email: string, password: string, username: string, 
 export const signOutUser = async () => {
     try {
         await signOut(auth);
-        localStorage.removeItem("auth");
+        deleteCookie('auth');
     } catch (error) {
         handlePermissionsDenied(error);
         throw error;
@@ -64,7 +66,14 @@ export const signOutUser = async () => {
 };
 
 // Firestore
-export const addItem = async (item: { availableSamples: number, capacity: number, image: string, name: string, price: number }) => {
+export const addItem = async (item: { 
+    availableSamples: number, 
+    capacity: number, 
+    image: string, 
+    name: string, 
+    price: number,
+    serialNumber: number
+}) => {
     try {
         const docRef = await addDoc(collection(db, 'Items'), item);
         return docRef.id;
@@ -97,6 +106,7 @@ export const updateItem = async (item: Item) => {
             image: item.image,
             name: item.name,
             price: item.price,
+            serialNumber: item.serialNumber,
         }
         await updateDoc(itemRef, updatedFields);
     } catch (error) {
@@ -115,7 +125,7 @@ export const deleteItem = async (itemId: string) => {
     }
 };
 
-export const addSell = async (sell: { date: Timestamp, itemName: string, price: number }) => {
+export const addSell = async (sell: { date: Timestamp, itemName: string, price: number, soldBy: string }) => {
     try {
         const docRef = await addDoc(collection(db, 'Sells'), sell);
         return docRef.id;
