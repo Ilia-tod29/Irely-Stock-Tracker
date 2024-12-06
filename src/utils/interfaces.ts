@@ -33,6 +33,7 @@ export interface ItemFormProps {
   formName: string,
   defaultItem: Item,
   submitData: (item: Item) => void,
+  handleClose: (() => void) | undefined,
 }
 
 export interface Item {
