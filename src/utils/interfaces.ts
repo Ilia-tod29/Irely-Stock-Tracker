@@ -24,8 +24,9 @@ export interface FirestoreUser {
 }
 
 export interface ImageSelectorProps {
-  images: string[];
-  onSelect: (selectedImage: string) => void;
+  images: Image[];
+  formSelectedImage: string | null;
+  onSelect: (selectedImage: string | null) => void;
   fetchImages: () => void;
 }
 
@@ -34,6 +35,12 @@ export interface ItemFormProps {
   defaultItem: Item,
   submitData: (item: Item) => void,
   handleClose: (() => void) | undefined,
+}
+
+export interface Image {
+  id: string,
+  uploadTime: Timestamp,
+  url: string,
 }
 
 export interface Item {
