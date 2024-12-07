@@ -91,7 +91,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
     return sells.filter((sell) => {
         const sellDate = sell.date.toDate();
         const searchDate = date.toDate();
-        return sellDate.getTime() <= searchDate.getTime();
+        return sellDate.getDate() === searchDate.getDate() && sellDate.getTime() <= searchDate.getTime();
     });  
   };
 
