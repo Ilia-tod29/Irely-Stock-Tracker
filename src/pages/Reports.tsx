@@ -31,7 +31,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
     try {
       const reportsData = await getReports();
       const sellsData = await getSells();
-      setReports(reportsData.sort((a, b) => b.date.seconds - a.date.seconds));
+      setReports(reportsData.sort((a, b) => b.issueDate.seconds - a.issueDate.seconds));
       setSells(sellsData.sort((a, b) => b.date.seconds - a.date.seconds));
       setLoading(false);
     } catch (error) {
@@ -42,6 +42,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
   const handleGenerateReport = async () => {
     if (selectedDate) {
       try {
+        selectedDate.setHours(23, 59, 0, 0);
         const newReport = await generateReport(selectedDate, user.name);
         setGeneratedReport(newReport);
         handleOpen();
