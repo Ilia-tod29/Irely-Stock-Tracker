@@ -22,6 +22,9 @@ const ItemCard: React.FC<ItemCardProps> = ({
                     <DeleteIcon />
                 </IconButton>
             </Box>)}
+            <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center" }}>
+                Сериен номер: {item.serialNumber}
+            </Typography>
             <CardMedia
                 component="img"
                 height="250"
