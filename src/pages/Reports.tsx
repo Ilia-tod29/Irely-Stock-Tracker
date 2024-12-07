@@ -15,7 +15,6 @@ import { Timestamp } from 'firebase/firestore';
 const Reports: React.FC<HomeProps> = ({ user }) => {
   const [reports, setReports] = useState<Report[]>([]);
   const [sells, setSells] = useState<Sell[]>([]);
-  const [loading, setLoading] = useState(true);
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [generatedReport, setGeneratedReport] = useState<Report | null>(null);
   const [open, setOpen] = useState(false);
@@ -33,7 +32,6 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
       const sellsData = await getSells();
       setReports(reportsData.sort((a, b) => b.issueDate.seconds - a.issueDate.seconds));
       setSells(sellsData.sort((a, b) => b.date.seconds - a.date.seconds));
-      setLoading(false);
     } catch (error) {
       console.error('Error fetching data:', error);
     }
@@ -42,7 +40,10 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
   const handleGenerateReport = async () => {
     if (selectedDate) {
       try {
-        selectedDate.setHours(23, 59, 0, 0);
+        if (selectedDate.getDate() !== new Date().getDate()) {
+          selectedDate.setHours(23, 59, 0, 0);
+        }
+        console.log(selectedDate);
         const newReport = await generateReport(selectedDate, user.name);
         setGeneratedReport(newReport);
         handleOpen();
