@@ -3,8 +3,8 @@ import CSS from "csstype";
 import ItemCard from '../components/ItemCard';
 import { Item, HomeProps } from '../utils/interfaces';
 import { addSell, deleteItem, getItems, updateItem } from '../services/firebaseService';
-import { formNotificationErrorMessage } from '../utils/utils';
-import { toast, ToastContainer } from 'react-toastify';
+import { formNotificationErrorMessage, showNotification } from '../utils/utils';
+import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
 
 const wrapperStyle: CSS.Properties = {
@@ -43,18 +43,11 @@ const Home: React.FC<HomeProps> = ({ user }) => {
         price: currentItem!.price,
         soldBy: user.name,
       })
-
-      toast.success(`Успешно продаден продукт: ${currentItem?.name}`, {
-        position: "top-center",
-      });
+      showNotification('success', `Успешно продаден продукт: ${currentItem?.name}`);
 
       setItems(updatedItems);
     } catch(error) {
-      const errorMessage = formNotificationErrorMessage(error);
-
-      toast.error(errorMessage, {
-        position: "top-center",
-      });
+      showNotification('error', formNotificationErrorMessage(error));
     }
   };
 
@@ -76,17 +69,11 @@ const Home: React.FC<HomeProps> = ({ user }) => {
           soldBy: user.name,
         })
   
-        toast.success(`Успешнa отмяна на продаден продукт: ${currentItem?.name}`, {
-          position: "top-center",
-        });
+        showNotification('success', `Успешнa отмяна на продаден продукт: ${currentItem?.name}`);
 
         setItems(updatedItems);
       } catch(error) {
-        const errorMessage = formNotificationErrorMessage(error);
-  
-        toast.error(errorMessage, {
-          position: "top-center",
-        });
+        showNotification('error', formNotificationErrorMessage(error));
       }
     }
   };
@@ -99,17 +86,11 @@ const Home: React.FC<HomeProps> = ({ user }) => {
 
         await deleteItem(id);
 
-        toast.success(`Успешно премахнат продукт: ${currentItem?.name}`, {
-          position: "top-center",
-        });
+        showNotification('success', `Успешно премахнат продукт: ${currentItem?.name}`);
 
         setItems(updatedItems);
       } catch(error) {
-        const errorMessage = formNotificationErrorMessage(error);
-
-        toast.error(errorMessage, {
-          position: "top-center",
-        });
+        showNotification('error', formNotificationErrorMessage(error));
       }
     }
   };

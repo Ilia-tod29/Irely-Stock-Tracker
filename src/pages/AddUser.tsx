@@ -3,9 +3,9 @@ import { Box, Button, TextField, Typography, FormControlLabel, Checkbox, Tooltip
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import { ERROR_MESSAGES } from '../utils/constants';
 import { signUp } from '../services/firebaseService';
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { formNotificationErrorMessage } from '../utils/utils';
+import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 
 const formStyle = { 
     display: 'flex', 
@@ -108,15 +108,10 @@ const AddUser: React.FC = () => {
         if (!hasErrors) {
             try {
               await signUp(email, password, username, isAdmin);
-              toast.success(`Имейл: ${email} беше успешно регистриран.`, {
-                position: "top-center",
-              });
+              showNotification('success', `Имейл: ${email} беше успешно регистриран.`);
               handleClear();
             } catch (error: any) {
-              const errorMessage = formNotificationErrorMessage(error);
-              toast.error(errorMessage, {
-                position: "top-center",
-              });
+              showNotification('error', formNotificationErrorMessage(error));
             }
         }
     };

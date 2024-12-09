@@ -7,9 +7,10 @@ import { generateReport } from '../services/reportsService';
 import DatePicker from 'react-datepicker';
 import DeleteIcon from '@mui/icons-material/Delete';
 import 'react-datepicker/dist/react-datepicker.css';
-import { ERROR_MESSAGES } from '../utils/constants';
-import { toast, ToastContainer } from 'react-toastify';
+import { ERROR_MESSAGES, ERROR_MESSAGES_NOTIFICATIONS } from '../utils/constants';
+import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
+import { showNotification } from '../utils/utils';
 
 
 const Reports: React.FC<HomeProps> = ({ user }) => {
@@ -48,9 +49,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
         setGeneratedReport(newReport);
         handleOpen();
       } catch (error) {
-        toast.error(ERROR_MESSAGES.default, {
-          position: "top-center",
-      });
+        showNotification('error', ERROR_MESSAGES_NOTIFICATIONS.default);
       }
     }
   };
@@ -58,16 +57,12 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
   const handleSaveReport = async () => {
     if (window.confirm('Сигурни ли сте, че искате да запазите този отчет?')) {
         try {
-            await addReport(generatedReport!);
-            handleClose();
-            fetchData();
-            toast.success('Успешно запазен отчет.', {
-                position: "top-center",
-            });
+          await addReport(generatedReport!);
+          handleClose();
+          fetchData();
+          showNotification('success', 'Успешно запазен отчет.');
         } catch (error) {
-            toast.error(ERROR_MESSAGES.default, {
-                position: "top-center",
-            });
+          showNotification('error', ERROR_MESSAGES_NOTIFICATIONS.default);
         }
     }
   }
@@ -75,15 +70,11 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
   const handleDelete = async (reportId: string) => {
     if (window.confirm('Сигурни ли сте, че искате да изтриете този отчет?')) {
         try {
-            await deleteReport(reportId);
-            fetchData();
-            toast.success('Успешно изтрит отчет.', {
-                position: "top-center",
-            });
+          await deleteReport(reportId);
+          fetchData();
+          showNotification('success', 'Успешно изтрит отчет.');
         } catch (error) {
-            toast.error(ERROR_MESSAGES.default, {
-                position: "top-center",
-            });
+          showNotification('error', ERROR_MESSAGES_NOTIFICATIONS.default);
         }
     }
   }
