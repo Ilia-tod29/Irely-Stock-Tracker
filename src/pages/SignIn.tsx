@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Box, Button, TextField, Typography, } from '@mui/material';
-import { useNavigate } from 'react-router-dom';
+import { redirect, useNavigate } from 'react-router-dom';
 import { ERROR_MESSAGES } from '../utils/constants';
 import { signIn } from '../services/firebaseService';
 import { ToastContainer } from 'react-toastify';
@@ -71,7 +71,7 @@ const SignIn: React.FC<DefaultProps> = ({ user, setUser }) => {
           try {
             const defaultProps = await signIn(email, password)
             setUser(defaultProps.user);
-            navigate('/');
+            redirect('/');
           } catch (error) {
             showNotification('error', formNotificationErrorMessage(error));
           }
