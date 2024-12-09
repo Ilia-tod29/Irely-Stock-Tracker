@@ -1,3 +1,4 @@
+import { toast } from "react-toastify";
 import { ERROR_MESSAGES_NOTIFICATIONS } from "./constants"
 import { Item } from "./interfaces";
 
@@ -51,4 +52,25 @@ export function deleteCookie(name: string) {
     date.setTime(date.getTime() + (-1 * 24 * 60 * 60 * 1000));
 
     document.cookie = name+"=; expires="+date.toUTCString()+"; path=/";
+}
+
+export const showNotification = (type: string, message: string) => {
+    toast.dismiss();
+    switch (type) {
+        case 'success': 
+            toast.success(message, {
+                position: "top-center",
+            });
+            break;
+        case 'error':
+            toast.success(message, {
+                position: "top-center",
+            });
+            break;
+        case 'information':
+            toast.success(message, {
+                position: "top-center",
+            });
+            break;
+    }
 }

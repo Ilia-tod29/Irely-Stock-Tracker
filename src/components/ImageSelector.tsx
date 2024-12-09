@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { Modal, Box, ImageList, ImageListItem, Button, Typography, useMediaQuery, useTheme, TextField } from '@mui/material';
 import { Image, ImageSelectorProps } from '../utils/interfaces';
 import { addImage, deleteImage } from '../services/firebaseService';
-import { toast } from 'react-toastify';
-import { ERROR_MESSAGES, ERROR_MESSAGES_NOTIFICATIONS } from '../utils/constants';
+import { ERROR_MESSAGES_NOTIFICATIONS } from '../utils/constants';
 import { Timestamp } from 'firebase/firestore';
+import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 
 const formStyle = { 
   display: 'flex', 
@@ -62,9 +62,7 @@ const formStyle = {
     const handleUpload = async () => {
         if (newImage) {
           if (actualImages.includes(newImage.url)) {
-            toast.error(ERROR_MESSAGES_NOTIFICATIONS.imageAlreadyExist, {
-              position: "top-center",
-            });
+            showNotification('error', ERROR_MESSAGES_NOTIFICATIONS.imageAlreadyExist);
             setNewImage(null);
             return;
           }
@@ -72,9 +70,7 @@ const formStyle = {
             await addImage(newImage);
             setNewImage(null);  
           } catch(error) {
-            toast.error(ERROR_MESSAGES.default, {
-              position: "top-center",
-            });
+            showNotification('error', formNotificationErrorMessage(error));
             setNewImage(null);
           }
         }
@@ -83,22 +79,16 @@ const formStyle = {
     const handleDelete = async (imageId: string | undefined) => {
       if (window.confirm('Сигурни ли сте, че искате да изтриете снимката?')) {
         if (imageId === undefined) {
-          toast.error(ERROR_MESSAGES_NOTIFICATIONS.imageNotSelected, {
-            position: "top-center",
-          });
+          showNotification('error', ERROR_MESSAGES_NOTIFICATIONS.imageNotSelected);
           return
         }
         try {
           await deleteImage(imageId);
           setSelectedImage(null);
           fetchImages();
-          toast.success('Успешно изтрита снимка.', {
-            position: "top-center",
-          });
+          showNotification('success', 'Успешно изтрита снимка.');
         } catch(error) {
-          toast.error(ERROR_MESSAGES_NOTIFICATIONS.default, {
-            position: "top-center",
-          });
+          showNotification('error', formNotificationErrorMessage(error));
         }
       }
     }

@@ -3,10 +3,10 @@ import { Box, Button, TextField, Typography, } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { ERROR_MESSAGES } from '../utils/constants';
 import { signIn } from '../services/firebaseService';
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { DefaultProps } from '../utils/interfaces'; 
-import { formNotificationErrorMessage } from '../utils/utils';
+import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 
 const formStyle = { 
     display: 'flex', 
@@ -73,10 +73,7 @@ const SignIn: React.FC<DefaultProps> = ({ user, setUser }) => {
             setUser(defaultProps.user);
             navigate('/');
           } catch (error) {
-            const errorMessage = formNotificationErrorMessage(error);
-            toast.error(errorMessage, {
-              position: "top-center",
-            });
+            showNotification('error', formNotificationErrorMessage(error));
           }
         }
     };

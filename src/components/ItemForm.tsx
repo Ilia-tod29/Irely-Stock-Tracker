@@ -5,8 +5,9 @@ import { Image, Item, ItemFormProps } from '../utils/interfaces';
 import ImageSelector from '../components/ImageSelector';
 import {  getImages } from '../services/firebaseService';
 import { ERROR_MESSAGES } from '../utils/constants';
-import { toast, ToastContainer } from 'react-toastify';
+import { ToastContainer } from 'react-toastify';
 import CloseIcon from '@mui/icons-material/Close';
+import { showNotification } from '../utils/utils';
 
 const formStyle = { 
     display: 'flex', 
@@ -130,9 +131,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
         setErrors(newErrors);
         setErrorMessages(newErrorMessages);
         if (newErrors.image) {
-            toast.error(ERROR_MESSAGES.selectAnImage, {
-                position: "top-center",
-            });
+            showNotification('error', ERROR_MESSAGES.selectAnImage);
         }
 
         return !Object.values(newErrors).some((error) => error);

@@ -2,8 +2,7 @@ import React from 'react';
 import { addItem } from '../services/firebaseService';
 import ItemForm from '../components/ItemForm';
 import { Item } from '../utils/interfaces';
-import { toast } from 'react-toastify';
-import { formNotificationErrorMessage, getDefaultItem } from '../utils/utils';
+import { formNotificationErrorMessage, getDefaultItem, showNotification } from '../utils/utils';
 
 const AddStock: React.FC = () => {
   const handleSubmit = async (item: Item) => {
@@ -17,14 +16,9 @@ const AddStock: React.FC = () => {
           serialNumber: item.serialNumber,
       }
       await addItem(newItem);
-      toast.success(`Продукт: ${item.name} беше успешно добавен.`, {
-          position: "top-center",
-      });
+      showNotification('success', `Продукт: ${item.name} беше успешно добавен.`);
     } catch(error) {
-        const errorMessage = formNotificationErrorMessage(error);
-        toast.error(errorMessage, {
-            position: "top-center",
-        });
+        showNotification('error', formNotificationErrorMessage(error));
     }
   }
 

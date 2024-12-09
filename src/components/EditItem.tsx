@@ -3,9 +3,7 @@ import { IconButton, Modal,Box } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import { Item, EditItemProps } from '../utils/interfaces';
 import { updateItem } from '../services/firebaseService';
-import { toast } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
-import { formNotificationErrorMessage } from '../utils/utils';
+import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 import ItemForm from './ItemForm';
 
 const EditItem: React.FC<EditItemProps> = ({ currentItem, fetchItems }) => {
@@ -21,16 +19,11 @@ const EditItem: React.FC<EditItemProps> = ({ currentItem, fetchItems }) => {
         }
         item.id = currentItem.id;
         await updateItem(item);
-        toast.success(`Продукт: ${item.name} беше успешно обновен.`, {
-            position: "top-center",
-        });
+        showNotification('success', `Продукт: ${item.name} беше успешно обновен.`)
         handleClose();
         fetchItems();
     } catch (error) {
-        const errorMessage = formNotificationErrorMessage(error);
-        toast.error(errorMessage, {
-            position: "top-center",
-        });
+        showNotification('error', formNotificationErrorMessage(error))
     }
   };
 
