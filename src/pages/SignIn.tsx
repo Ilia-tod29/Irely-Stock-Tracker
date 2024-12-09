@@ -71,7 +71,7 @@ const SignIn: React.FC<DefaultProps> = ({ user, setUser }) => {
           try {
             const defaultProps = await signIn(email, password)
             setUser(defaultProps.user);
-            redirect('/');
+            document.location.href='/';
           } catch (error) {
             showNotification('error', formNotificationErrorMessage(error));
           }
