@@ -69,6 +69,13 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
         <ListItemButton component={NavLink}
                         sx={drawerItemStyles} 
                         onClick={handleDrawerToggle}
+                        to="/sells">
+        <ListItemText primary="Продажби" />
+        </ListItemButton>
+        <Divider />
+        <ListItemButton component={NavLink}
+                        sx={drawerItemStyles} 
+                        onClick={handleDrawerToggle}
                         to="/reports">
           <ListItemText primary="Отчети" />
         </ListItemButton>
@@ -108,6 +115,7 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
             </Typography>
             <Box sx={{ display: { xs: 'none', sm: 'block' } }}>
                 <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/">Начало</Button>
+                <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/sells">Продажби</Button>
                 <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/reports">Отчети</Button>
                 {user.isAdmin && (
                     <>

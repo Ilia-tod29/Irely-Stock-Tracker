@@ -150,7 +150,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
       {reports.map(report => (
         <Accordion key={report.id} sx={{borderRadius: '10px', mb: 1}}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{border: 'none'}}>
-            <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { lignItems: 'center', flexDirection: 'column'}}}>
+            <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { flexDirection: 'column'}}}>
                 <IconButton onClick={() => handleDelete(report.id)} sx={{ color: 'red' }}>
                     <DeleteIcon />
                 </IconButton>

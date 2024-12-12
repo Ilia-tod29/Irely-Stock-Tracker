@@ -70,6 +70,16 @@ export interface Sell {
   soldBy: string;
 }
 
+export interface SellListProps {
+  sells: Sell[]
+}
+
+export interface SellsPageProps {
+  user: User,
+  sells: Sell[],
+  handleDelete: (id: string) => void,
+}
+
 export interface ItemCardProps {
   user: User,
   item: Item,
