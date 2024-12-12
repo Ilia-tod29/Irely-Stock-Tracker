@@ -98,6 +98,18 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
     });  
   };
 
+  const getSellsSummaryForDate = (date: Timestamp) => {
+    const sellsForTheDate = getSellsForDate(date);
+    return sellsForTheDate.reduce((acc, sell) => {
+      if (sell.price > 0) {
+        acc[sell.itemName] = (acc[sell.itemName] || 0) + 1;
+      } else {
+        acc[sell.itemName] = (acc[sell.itemName] || 0) - 1;
+      }
+      return acc;
+    }, {} as Record<string, number>)
+  };
+
   return (
     <Box sx={{ p: 4 }}>
       <Box sx={{display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': {alignItems: 'center', flexDirection: 'column'} }}>
@@ -195,22 +207,40 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
             </Box>
           </AccordionSummary>
           <AccordionDetails>
-            <List>
-              {getSellsForDate(report.date).map(sell => (
-                <>
-                    <ListItem key={sell.id} sx={{display:'flex', justifyContent:'space-between', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
-                        <ListItemText primary={`Продукт: ${sell.itemName}`} sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
-                        <ListItemText primary={`Продаден в: ${new Date(sell.date.seconds * 1000).toLocaleString('bg-BG', {
-                            hour: 'numeric',
-                            minute: 'numeric',
-                        })}`}  sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
-                        <ListItemText primary={`Продаден от: ${sell.soldBy}`} sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
-                        <ListItemText primary={`Цена: ${sell.price} лв.`} sx={{display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}} />
-                    </ListItem>
-                    <Divider />
-                </>
-              ))}
-            </List>
+            {Object.entries(getSellsSummaryForDate(report.date)).map(([key, value]) => (
+              <>
+                <ListItem key={key} sx={{display:'flex', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
+                    <ListItemText primary={`${key}`} sx={{display:'flex', justifyContent:'flex-start', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
+                    <ListItemText primary={`x ${value}бр`} sx={{display:'flex', justifyContent:'flex-end', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
+                </ListItem>
+                <Divider />
+              </>
+            ))}
+            <Accordion key={report.id} sx={{borderRadius: '10px', mb: 1, mt: 1}}>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{height: '5px'}}>
+                <Typography variant="body1" component="h1" sx={{ textAlign: 'center' }}>
+                    Подробности за продажбите
+                </Typography>
+              </AccordionSummary>
+              <AccordionDetails>
+                <List>
+                  {getSellsForDate(report.date).map(sell => (
+                    <>
+                        <ListItem key={sell.id} sx={{display:'flex', justifyContent:'space-between', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
+                            <ListItemText primary={`Продукт: ${sell.itemName}`} sx={{width: '25%', display:'flex', justifyContent:'flex-start', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
+                            <ListItemText primary={`Продаден в: ${new Date(sell.date.seconds * 1000).toLocaleString('bg-BG', {
+                                hour: 'numeric',
+                                minute: 'numeric',
+                            })}`}  sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
+                            <ListItemText primary={`Продаден от: ${sell.soldBy}`} sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
+                            <ListItemText primary={`Цена: ${sell.price} лв.`} sx={{display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}} />
+                        </ListItem>
+                        <Divider />
+                    </>
+                  ))}
+                </List>
+              </AccordionDetails>
+            </Accordion>
           </AccordionDetails>
         </Accordion>
       ))}
