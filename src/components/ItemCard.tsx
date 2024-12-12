@@ -21,8 +21,8 @@ const ItemCard: React.FC<ItemCardProps> = ({
         <Card key={item.id} sx={{ display: 'flex', flexDirection: 'column', width: 300, m: 3, '&:hover': { transform: 'scale(1.05)' }, transition: 'transform 0.3s' }}>
             {user.isAdmin && (<Box sx={{display: "flex", justifyContent: "space-between", m: 1}}>
                 <EditItem currentItem={item} fetchItems={fetchItems}></EditItem>
-                <LoadForm buttonName='Зареди' formName='Зареди стока' currentItem={item} handler={handleLoad}/>
-                <LoadForm buttonName='Върни' formName='Върни стока към склад' currentItem={item} handler={handleUnload}/>
+                <LoadForm buttonName='Зареди' formName='Зареди стока' currentItem={item} handler={handleLoad} />
+                <LoadForm buttonName='Върни' formName='Върни стока към склад' currentItem={item} handler={handleUnload} />
                 <IconButton onClick={() => handleDelete(item.id)} sx={{ color: 'red' }}>
                     <DeleteIcon />
                 </IconButton>
@@ -45,14 +45,14 @@ const ItemCard: React.FC<ItemCardProps> = ({
                     Цена: {item.price}лв
                 </Typography>
                 <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
-                    <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center" }}>
+                    <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center", textAlign:"center"}}>
                         Налични: {item.availableSamples}
                     </Typography>
-                    {user.isAdmin && (<Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center" }}>
+                    {user.isAdmin && (<Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center", textAlign:"center"}}>
                         Склад: {item.warehouseCapacity}
                     </Typography>)}
-                    <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center" }}>
-                        Начало: {item.capacity}
+                    <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center", textAlign:"center" }}>
+                        Продадени: {item.capacity - item.availableSamples}
                     </Typography>
                 </Box>
                 <Box sx={{display: "flex", justifyContent: "space-between"}}>

@@ -151,6 +151,16 @@ export const getSells = async () => {
     }
 };
 
+export const deleteSell = async (sellId: string) => {
+    try {
+        const itemRef = doc(db, 'Sells', sellId);
+        await deleteDoc(itemRef);
+    } catch (error) {
+        handlePermissionsDenied(error);
+        throw error;
+    }
+};
+
 export const addReport = async (report: Report) => {
     try {
         const reportDTO = {

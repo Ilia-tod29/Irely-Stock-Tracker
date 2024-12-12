@@ -9,6 +9,7 @@ import PageNotFound from './pages/PageNotFound';
 import SignIn from './pages/SignIn';
 import Reports from './pages/Reports';
 import { getCookie, setCookie } from './utils/utils';
+import Sells from './pages/ Sells';
 
 const App: React.FC = () => {
   return (
@@ -61,6 +62,7 @@ const AppContent: React.FC = () => {
         {isLoggedIn ? (
             <>
               <Route path="/" element={<Home user={user}/>} />
+              <Route path="/sells" element={<Sells user={user} />} />
               <Route path="/reports" element={<Reports user={user} />} />
               {user.isAdmin && (
                 <>
