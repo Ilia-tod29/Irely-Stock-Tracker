@@ -75,8 +75,8 @@ export interface ItemCardProps {
   item: Item,
   handleSell: (id: string) => void,
   handleUndoSale: (id: string) => void,
-  handleLoad: (item: Item, capacity: number, resetMaxCapacity: boolean) => void,
-  handleUnload: (item: Item, capacity: number, resetMaxCapacity: boolean) => void,
+  handleLoad: (item: Item, capacity: number, resetMaxCapacity: boolean, handleClose: () => void) => void,
+  handleUnload: (item: Item, capacity: number, resetMaxCapacity: boolean, handleClose: () => void) => void,
   handleDelete: (id: string) => void,
   fetchItems: () => Promise<Item[]>
 }
@@ -88,7 +88,7 @@ export interface EditItemProps {
 
 export interface LoadFormProps {
   currentItem: Item,
-  handler: (item: Item, capacity: number, resetMaxCapacity: boolean) => void,
+  handler: (item: Item, capacity: number, resetMaxCapacity: boolean, handleClose: () => void) => void,
   formName: string,
-  buttonName: string,
+  buttonName: string
 }

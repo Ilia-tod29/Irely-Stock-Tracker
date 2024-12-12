@@ -93,7 +93,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
     }
   };
 
-  const handleLoad = async (item: Item, capacity: number, resetMaxCapacity: boolean) => {
+  const handleLoad = async (item: Item, capacity: number, resetMaxCapacity: boolean, handleClose: () => void) => {
     if (capacity < 0) {
       showNotification('error', ERROR_MESSAGES.invalidNumber);
       return;
@@ -110,7 +110,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
         warehouseCapacity: item.warehouseCapacity - capacity,
       }
       if (resetMaxCapacity) {
-        updatedItem.availableSamples = updatedItem.capacity;
+        updatedItem.capacity = updatedItem.availableSamples;
       }
 
       await updateItem(updatedItem!);
@@ -118,12 +118,13 @@ const Home: React.FC<HomeProps> = ({ user }) => {
 
       const updatedItems = items.map(i => i.id === item.id ? updatedItem : i);
       setItems(updatedItems);
+      handleClose();
     } catch(error) {
       showNotification('error', formNotificationErrorMessage(error));
     }
   }
 
-  const handleUnload = async (item: Item, capacity: number, resetMaxCapacity: boolean) => {
+  const handleUnload = async (item: Item, capacity: number, resetMaxCapacity: boolean, handleClose: () => void) => {
     if (capacity < 0) {
       showNotification('error', ERROR_MESSAGES.invalidNumber);
       return;
@@ -148,6 +149,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
 
       const updatedItems = items.map(i => i.id === item.id ? updatedItem : i);
       setItems(updatedItems);
+      handleClose();
     } catch(error) {
       showNotification('error', formNotificationErrorMessage(error));
     }

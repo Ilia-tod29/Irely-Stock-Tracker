@@ -37,7 +37,7 @@ const LoadForm: React.FC<LoadFormProps> = ({ currentItem, handler, formName, but
             <Button 
                 variant={buttonName === 'Зареди' ? "contained" : "outlined"} 
                 color={buttonName === 'Зареди' ? "primary" : "secondary"}  
-                onClick={handleOpen} disabled={currentItem.warehouseCapacity <= 0}>
+                onClick={handleOpen} disabled={buttonName === 'Зареди' ? currentItem.warehouseCapacity <= 0 : currentItem.availableSamples <= 0}>
                     {buttonName}
             </Button>
             <Modal open={open} onClose={handleClose} sx={{maxWidth: 400, margin: 'auto', overflow: 'scroll'}}>
@@ -74,7 +74,7 @@ const LoadForm: React.FC<LoadFormProps> = ({ currentItem, handler, formName, but
                             label="Приравни начало и налична стока"
                             sx={{margin: '0'}}
                         />
-                        <Button variant="contained" color="primary" onClick={() => {handler(currentItem, movementCapacity, resetMaxCapacity)}}>
+                        <Button variant="contained" color="primary" onClick={() => {handler(currentItem, movementCapacity, resetMaxCapacity, handleClose)}}>
                             Потвърди
                         </Button>
                     </Box>

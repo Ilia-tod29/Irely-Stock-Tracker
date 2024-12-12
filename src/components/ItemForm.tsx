@@ -89,7 +89,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
     const handleClear = () => {
         setSelectedImage(null);
         setItemName('');
-        setMaxCapacity('0');
+        setWarehouseCapacity('0');
         setPrice('0');
         setSerialNumber('0');
         setErrors({
