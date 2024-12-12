@@ -10,6 +10,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
 import { formNotificationErrorMessage, showNotification } from '../utils/utils';
+import Loader from '../components/Loader';
 
 
 const Reports: React.FC<HomeProps> = ({ user }) => {
@@ -18,15 +19,20 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
   const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
   const [generatedReport, setGeneratedReport] = useState<Report | null>(null);
   const [open, setOpen] = useState(false);
+  const [reportLoading, setReportLoading] = useState(false);
+  const [saveLoading, setSaveLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
+  const [isFetchRunning, setIsFetchRunning] = useState(false);
 
-    const handleOpen = () => setOpen(true);
-    const handleClose = () => setOpen(false);
+  const handleOpen = () => setOpen(true);
+  const handleClose = () => setOpen(false);
 
   useEffect(() => {
     fetchData();
   }, []);
 
   const fetchData = async () => {
+    setIsFetchRunning(true);
     try {
       const reportsData = await getReports();
       const sellsData = await getSells();
@@ -35,26 +41,29 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
     } catch (error) {
       console.error('Error fetching data:', error);
     }
+    setIsFetchRunning(false);
   };
 
   const handleGenerateReport = async () => {
     if (selectedDate) {
+      setReportLoading(true);
       try {
         if (selectedDate.getDate() !== new Date().getDate()) {
           selectedDate.setHours(23, 59, 0, 0);
         }
-        console.log(selectedDate);
         const newReport = await generateReport(selectedDate, user.name);
         setGeneratedReport(newReport);
         handleOpen();
       } catch (error) {
         showNotification('error', formNotificationErrorMessage(error));
       }
+      setReportLoading(false);
     }
   };
 
   const handleSaveReport = async () => {
     if (window.confirm('Сигурни ли сте, че искате да запазите този отчет?')) {
+        setSaveLoading(true);
         try {
           await addReport(generatedReport!);
           handleClose();
@@ -63,11 +72,13 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
         } catch (error) {
           showNotification('error', formNotificationErrorMessage(error));
         }
+        setSaveLoading(false);
     }
   }
 
   const handleDelete = async (reportId: string) => {
     if (window.confirm('Сигурни ли сте, че искате да изтриете този отчет?')) {
+        setDeleteLoading(true);
         try {
           await deleteReport(reportId);
           fetchData();
@@ -75,6 +86,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
         } catch (error) {
           showNotification('error', formNotificationErrorMessage(error));
         }
+        setDeleteLoading(false);
     }
   }
 
@@ -99,7 +111,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
             dateFormat="dd/MM/YYYY"
             customInput={<TextField label="Select Date" />}
             />
-            <Button variant="contained" color="primary" onClick={handleGenerateReport} sx={{ ml: 4 }}>
+            <Button variant="contained" color="primary" onClick={handleGenerateReport} disabled={reportLoading} sx={{ ml: 4 }}>
                 Генерирай отчет
             </Button>
         </Box>
@@ -138,7 +150,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
                 </Box>
             )}
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
-                <Button type="submit" variant="contained" color="primary" onClick={handleSaveReport}>
+                <Button type="submit" variant="contained" color="primary" onClick={handleSaveReport} disabled={saveLoading}>
                     Запази
                 </Button>
                 <Button type="button" variant="outlined" color="error" onClick={handleClose}>
@@ -151,7 +163,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
         <Accordion key={report.id} sx={{borderRadius: '10px', mb: 1}}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{border: 'none'}}>
             <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { flexDirection: 'column'}}}>
-                <IconButton onClick={() => handleDelete(report.id)} sx={{ color: 'red' }}>
+                <IconButton onClick={() => handleDelete(report.id)} disabled={deleteLoading} sx={{ color: 'red' }}>
                     <DeleteIcon />
                 </IconButton>
                 <Typography sx={{ paddingTop: '7px' }}>
@@ -202,6 +214,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
           </AccordionDetails>
         </Accordion>
       ))}
+      <Loader isLoading={isFetchRunning}></Loader>
       <ToastContainer />
     </Box>
   );

@@ -102,3 +102,7 @@ export interface LoadFormProps {
   formName: string,
   buttonName: string
 }
+
+export interface LoaderProps {
+  isLoading: boolean;
+}

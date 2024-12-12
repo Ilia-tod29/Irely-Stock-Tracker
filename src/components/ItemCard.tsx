@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardMedia, Button, Typography, Box, IconButton } from '@mui/material';
 import { ItemCardProps } from '../utils/interfaces'; 
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -16,6 +16,28 @@ const ItemCard: React.FC<ItemCardProps> = ({
         handleDelete,
         fetchItems,
     }) => {
+    
+    const [sellLoading, setSellLoading] = useState(false);
+    const [undoSellLoading, setUndoSellLoading] = useState(false);
+    const [deleteItemLoading, setDeleteItemLoading] = useState(false);
+
+    const sell = async (id: string) => {
+        setSellLoading(true);
+        await handleSell(id);
+        setSellLoading(false);
+    }
+
+    const undoSell = async (id: string) => {
+        setUndoSellLoading(true);
+        await handleUndoSale(id);
+        setUndoSellLoading(false);
+    }
+
+    const deleteItem = async (id: string) => {
+        setDeleteItemLoading(true);
+        await handleDelete(id);
+        setDeleteItemLoading(false);
+    }
 
     return (
         <Card key={item.id} sx={{ display: 'flex', flexDirection: 'column', width: 300, m: 3, '&:hover': { transform: 'scale(1.05)' }, transition: 'transform 0.3s' }}>
@@ -23,7 +45,7 @@ const ItemCard: React.FC<ItemCardProps> = ({
                 <EditItem currentItem={item} fetchItems={fetchItems}></EditItem>
                 <LoadForm buttonName='Зареди' formName='Зареди стока' currentItem={item} handler={handleLoad} />
                 <LoadForm buttonName='Върни' formName='Върни стока към склад' currentItem={item} handler={handleUnload} />
-                <IconButton onClick={() => handleDelete(item.id)} sx={{ color: 'red' }}>
+                <IconButton onClick={() => deleteItem(item.id)} disabled={deleteItemLoading} sx={{ color: 'red' }}>
                     <DeleteIcon />
                 </IconButton>
             </Box>)}
@@ -56,10 +78,10 @@ const ItemCard: React.FC<ItemCardProps> = ({
                     </Typography>
                 </Box>
                 <Box sx={{display: "flex", justifyContent: "space-between"}}>
-                    <Button variant="contained" color="primary" sx={{width:"50%"}} onClick={() => handleSell(item.id)} disabled={item.availableSamples <= 0}>
+                    <Button variant="contained" color="primary" sx={{width:"50%"}} onClick={() => sell(item.id)} disabled={item.availableSamples <= 0 || sellLoading}>
                     Продай
                     </Button>
-                    <Button variant="contained" color="error" sx={{ ml: 1 }} onClick={() => handleUndoSale(item.id)} disabled={item.availableSamples >= item.capacity}>
+                    <Button variant="contained" color="error" sx={{ ml: 1 }} onClick={() => undoSell(item.id)} disabled={item.availableSamples >= item.capacity || undoSellLoading}>
                     Отмени
                     </Button>
                 </Box>
