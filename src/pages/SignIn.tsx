@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Box, Button, TextField, Typography, } from '@mui/material';
-import { redirect, useNavigate } from 'react-router-dom';
 import { ERROR_MESSAGES } from '../utils/constants';
 import { signIn } from '../services/firebaseService';
 import { ToastContainer } from 'react-toastify';
@@ -31,8 +30,6 @@ const SignIn: React.FC<DefaultProps> = ({ user, setUser }) => {
       passwordErrorMessage: '',
     });
 
-    const navigate = useNavigate();
-  
     const handleChange = (event: any, errorProp: string, setter: Function) => {
       setter(event!.target!.value);
       let showError = event!.target!.value === "" ? true : false;

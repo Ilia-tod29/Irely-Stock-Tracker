@@ -3,6 +3,7 @@ import { Card, CardContent, CardMedia, Button, Typography, Box, IconButton } fro
 import { ItemCardProps } from '../utils/interfaces'; 
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditItem from './EditItem';
+import LoadForm from './LoadForm';
 
   
 const ItemCard: React.FC<ItemCardProps> = ({ 
@@ -10,14 +11,18 @@ const ItemCard: React.FC<ItemCardProps> = ({
         item,
         handleSell,
         handleUndoSale,
+        handleLoad,
+        handleUnload,
         handleDelete,
         fetchItems,
     }) => {
 
     return (
         <Card key={item.id} sx={{ display: 'flex', flexDirection: 'column', width: 300, m: 3, '&:hover': { transform: 'scale(1.05)' }, transition: 'transform 0.3s' }}>
-            {user.isAdmin && (<Box sx={{display: "flex", justifyContent: "space-between", mr: 1, ml: 1, mt: 1}}>
+            {user.isAdmin && (<Box sx={{display: "flex", justifyContent: "space-between", m: 1}}>
                 <EditItem currentItem={item} fetchItems={fetchItems}></EditItem>
+                <LoadForm buttonName='Зареди' formName='Зареди стока' currentItem={item} handler={handleLoad}/>
+                <LoadForm buttonName='Върни' formName='Върни стока към склад' currentItem={item} handler={handleUnload}/>
                 <IconButton onClick={() => handleDelete(item.id)} sx={{ color: 'red' }}>
                     <DeleteIcon />
                 </IconButton>
@@ -39,9 +44,17 @@ const ItemCard: React.FC<ItemCardProps> = ({
                 <Typography variant="body1" color="text.secondary" sx={{display: "flex", justifyContent:"center" }}>
                     Цена: {item.price}лв
                 </Typography>
-                <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center" }}>
-                    Налични бройки: {item.availableSamples}
-                </Typography>
+                <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
+                    <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center" }}>
+                        Налични: {item.availableSamples}
+                    </Typography>
+                    {user.isAdmin && (<Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center" }}>
+                        Склад: {item.warehouseCapacity}
+                    </Typography>)}
+                    <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center" }}>
+                        Начало: {item.capacity}
+                    </Typography>
+                </Box>
                 <Box sx={{display: "flex", justifyContent: "space-between"}}>
                     <Button variant="contained" color="primary" sx={{width:"50%"}} onClick={() => handleSell(item.id)} disabled={item.availableSamples <= 0}>
                     Продай

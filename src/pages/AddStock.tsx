@@ -9,6 +9,7 @@ const AddStock: React.FC = () => {
     try {
       const newItem = {
           capacity: item.capacity,
+          warehouseCapacity: item.warehouseCapacity,
           availableSamples: item.availableSamples,
           image: item.image,
           name: item.name,

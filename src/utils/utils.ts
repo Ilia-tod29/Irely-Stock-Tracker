@@ -20,6 +20,7 @@ export const getDefaultItem = () => {
         image: '',
         availableSamples: 0,
         capacity: 0,
+        warehouseCapacity: 0,
         price: 0,
         serialNumber: 0,
     } as Item
@@ -32,7 +33,6 @@ export function setCookie(name: string, val: string) {
     // Set it expire in 2 days
     date.setTime(date.getTime() + (2 * 24 * 60 * 60 * 1000));
     document.cookie = name+"="+value+"; expires="+date.toUTCString()+"; path=/";
-    const parts = value.split("; " + name + "=");
 }
 
 export function getCookie(name: string) {
@@ -40,7 +40,7 @@ export function getCookie(name: string) {
     const parts = value.split("; " + name + "=");
     // throw decodeURIComponent(parts.pop()!.split(";").shift()!);
     
-    if (parts.length == 2) {
+    if (parts.length === 2) {
         return decodeURIComponent(parts.pop()!.split(";").shift()!);
     }
 }
@@ -63,12 +63,12 @@ export const showNotification = (type: string, message: string) => {
             });
             break;
         case 'error':
-            toast.success(message, {
+            toast.error(message, {
                 position: "top-center",
             });
             break;
         case 'information':
-            toast.success(message, {
+            toast.info(message, {
                 position: "top-center",
             });
             break;

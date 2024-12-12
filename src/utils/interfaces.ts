@@ -49,6 +49,7 @@ export interface Item {
   image: string,
   availableSamples: number,
   capacity: number,
+  warehouseCapacity: number,
   price: number,
   serialNumber: number,
 }
@@ -74,6 +75,8 @@ export interface ItemCardProps {
   item: Item,
   handleSell: (id: string) => void,
   handleUndoSale: (id: string) => void,
+  handleLoad: (item: Item, capacity: number, resetMaxCapacity: boolean) => void,
+  handleUnload: (item: Item, capacity: number, resetMaxCapacity: boolean) => void,
   handleDelete: (id: string) => void,
   fetchItems: () => Promise<Item[]>
 }
@@ -81,4 +84,11 @@ export interface ItemCardProps {
 export interface EditItemProps {
   currentItem: Item,
   fetchItems: () => Promise<Item[]>
+}
+
+export interface LoadFormProps {
+  currentItem: Item,
+  handler: (item: Item, capacity: number, resetMaxCapacity: boolean) => void,
+  formName: string,
+  buttonName: string,
 }

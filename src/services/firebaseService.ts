@@ -69,6 +69,7 @@ export const signOutUser = async () => {
 export const addItem = async (item: { 
     availableSamples: number, 
     capacity: number, 
+    warehouseCapacity: number,
     image: string, 
     name: string, 
     price: number,
@@ -102,6 +103,7 @@ export const updateItem = async (item: Item) => {
         const itemRef = doc(db, 'Items', item.id);
         const updatedFields = {
             capacity: item.capacity,
+            warehouseCapacity: item.warehouseCapacity,
             availableSamples: item.availableSamples,
             image: item.image,
             name: item.name,
