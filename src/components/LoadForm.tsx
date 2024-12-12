@@ -23,14 +23,33 @@ const formStyle = {
 
 const LoadForm: React.FC<LoadFormProps> = ({ currentItem, handler, formName, buttonName }) => {
     const [open, setOpen] = useState(false);
-    const [movementCapacity, setMovementCapacity] = useState(buttonName === 'Зареди' ? currentItem.warehouseCapacity : currentItem.availableSamples);
+    const [movementCapacity, setMovementCapacity] = useState(buttonName === 'Зареди' ? String(currentItem.warehouseCapacity) : String(currentItem.availableSamples));
     const [resetMaxCapacity, setResetMaxCapacity] = useState(false);
     const [errors, setErrors] = useState({
         movementCapacity: false
     });
+    const [submitLoading, setSubmitLoading] = useState(false);
 
     const handleOpen = () => setOpen(true);
     const handleClose = () => setOpen(false);
+
+    const validateForm = () => {
+        const newErrors = {
+            movementCapacity: movementCapacity === '',      
+        };
+
+        setErrors(newErrors);
+        return !Object.values(newErrors).some((error) => error);
+    }
+
+    const submit = async () => {
+        setSubmitLoading(true);
+        const isValid = validateForm();
+        if (isValid) {
+            await handler(currentItem, parseInt(movementCapacity), resetMaxCapacity, handleClose);
+        }
+        setSubmitLoading(false);
+    }
 
     return (
         <div>
@@ -54,7 +73,7 @@ const LoadForm: React.FC<LoadFormProps> = ({ currentItem, handler, formName, but
                             label="Наличност на склад"
                             value={movementCapacity}
                             onChange={(event) => {
-                                setMovementCapacity(parseInt(event.target.value))
+                                setMovementCapacity(event.target.value)
                                 let showError = event!.target!.value === "" ? true : false;
                                 setErrors((prev) => ({ ...prev, movementCapacity: showError }));
                             }}
@@ -74,7 +93,7 @@ const LoadForm: React.FC<LoadFormProps> = ({ currentItem, handler, formName, but
                             label="Приравни начало и налична стока"
                             sx={{margin: '0'}}
                         />
-                        <Button variant="contained" color="primary" onClick={() => {handler(currentItem, movementCapacity, resetMaxCapacity, handleClose)}}>
+                        <Button variant="contained" color="primary" onClick={submit} disabled={submitLoading}>
                             Потвърди
                         </Button>
                     </Box>

@@ -7,6 +7,7 @@ import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
 import { ERROR_MESSAGES } from '../utils/constants';
+import Loader from '../components/Loader';
 
 const wrapperStyle: CSS.Properties = {
     display: 'flex',
@@ -17,14 +18,17 @@ const wrapperStyle: CSS.Properties = {
 
 const Home: React.FC<HomeProps> = ({ user }) => {
   const [items, setItems] = useState<Item[]>([]);
+  const [isFetchRunning, setIsFetchRunning] = useState(false);
 
   useEffect(() => {
     fetchItems();
   }, []);
 
   const fetchItems: () => Promise<Item[]> = async () => {
+    setIsFetchRunning(true);
     const dbItems = await getItems();
     setItems(dbItems.sort((a, b) => a.serialNumber - b.serialNumber));
+    setIsFetchRunning(false);
     return dbItems;
   }
 
@@ -159,15 +163,16 @@ const Home: React.FC<HomeProps> = ({ user }) => {
     <div style={wrapperStyle}>
       {items.map(item => (
         <ItemCard key={item.id} 
-                  user={user}
-                  item={item} 
-                  handleSell={handleSell} 
-                  handleUndoSale={handleUndoSale}
-                  handleLoad={handleLoad}
-                  handleUnload={handleUnload}
-                  handleDelete={handleDelete}
-                  fetchItems={fetchItems} />
+        user={user}
+        item={item} 
+        handleSell={handleSell} 
+        handleUndoSale={handleUndoSale}
+        handleLoad={handleLoad}
+        handleUnload={handleUnload}
+        handleDelete={handleDelete}
+        fetchItems={fetchItems} />
       ))}
+      <Loader isLoading={isFetchRunning}></Loader>
       <ToastContainer />
     </div>
   );

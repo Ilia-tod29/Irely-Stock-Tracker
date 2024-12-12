@@ -49,6 +49,8 @@ const ItemForm: React.FC<ItemFormProps> = ({
         warehouseCapacityErrorMessage: '',
         priceErrorMessage: '',
     });
+    const [saveLoading, setSaveLoading] = useState(false);
+
 
     useEffect(() => {
         fetchImages()
@@ -142,6 +144,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
         event.preventDefault();
         const isValid = validateForm();
         if (isValid) {
+            setSaveLoading(true);
             const newItem: Item = {
                 id: '',
                 warehouseCapacity: parseFloat(warehouseCapacity),
@@ -155,6 +158,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
 
             submitData(newItem);
             handleClear();
+            setSaveLoading(false);
         }
     };
 
@@ -237,7 +241,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
                 helperText={errorMessages.priceErrorMessage}
             />
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Button type="submit" variant="contained" color="primary" onClick={handleSubmit}>
+                <Button type="submit" variant="contained" color="primary" onClick={handleSubmit} disabled={saveLoading}>
                     Потвърди
                 </Button>
                 <Button type="button" variant="outlined" color="error" onClick={handleClear}>

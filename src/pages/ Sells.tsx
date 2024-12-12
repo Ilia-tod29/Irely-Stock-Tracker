@@ -4,22 +4,26 @@ import { ToastContainer } from 'react-toastify';
 import SellList from '../components/SellsList';
 import { deleteSell, getSells } from '../services/firebaseService';
 import { formNotificationErrorMessage, showNotification } from '../utils/utils';
+import Loader from '../components/Loader';
 
 
 const Sells: React.FC<HomeProps> = ({ user }) => {
   const [sells, setSells] = useState<Sell[]>([]);
+  const [isFetchRunning, setIsFetchRunning] = useState(false);
 
   useEffect(() => {
     fetchSells();
   }, []);
 
   const fetchSells = async () => {
+    setIsFetchRunning(true);
     try {
         const sells = await getSells();
         setSells(sells.sort((a, b) => b.date.seconds - a.date.seconds));
     } catch (error) {
         showNotification('error', formNotificationErrorMessage(error));
     }
+    setIsFetchRunning(false);
   }
 
   const handleDelete = async (sellId: string) => {
@@ -37,6 +41,7 @@ const Sells: React.FC<HomeProps> = ({ user }) => {
     <div>
         <SellList user={user} sells={sells} handleDelete={handleDelete}/>
         <ToastContainer />
+        <Loader isLoading={isFetchRunning}></Loader>
     </div>
   );
 };
