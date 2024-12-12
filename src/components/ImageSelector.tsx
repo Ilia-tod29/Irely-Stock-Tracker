@@ -133,7 +133,7 @@ const formStyle = {
               {images.map((image, index) => (
                 <ImageListItem key={index} 
                                 onClick={() => {
-                                  if (image.url == selectedImage?.url) {
+                                  if (image.url === selectedImage?.url) {
                                     setSelectedImage(null);
                                     return;
                                   }

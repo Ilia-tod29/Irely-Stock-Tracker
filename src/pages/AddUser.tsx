@@ -167,7 +167,7 @@ const AddUser: React.FC = () => {
               <Checkbox
               checked={isAdmin}
               onChange={(e) => setIsAdmin(e.target.checked)}
-              color="default"
+              color="primary"
               />
           }
           label="Администратор"

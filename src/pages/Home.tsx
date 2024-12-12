@@ -6,6 +6,7 @@ import { addSell, deleteItem, getItems, updateItem } from '../services/firebaseS
 import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
+import { ERROR_MESSAGES } from '../utils/constants';
 
 const wrapperStyle: CSS.Properties = {
     display: 'flex',
@@ -29,10 +30,8 @@ const Home: React.FC<HomeProps> = ({ user }) => {
 
   const handleSell = async (id: string) => {
     try {
-      const updatedItems = items.map(item => item.id === id ? { ...item, availableSamples: item.availableSamples - 1 } : item);
-      const currentItem = items.find(item => item.id === id);
-      currentItem!.availableSamples -= 1;
-
+      const updatedItems = items.map(item => item.id === id && item.availableSamples !== 0 ? { ...item, availableSamples: item.availableSamples - 1 } : item);
+      const currentItem = updatedItems.find(item => item.id === id);
       await updateItem(currentItem!);
 
       const currentTime = Timestamp.fromDate(new Date());
@@ -54,9 +53,8 @@ const Home: React.FC<HomeProps> = ({ user }) => {
   const handleUndoSale = async (id: string) => {
     if (window.confirm('Сигурни ли сте, че искате да отмените последната продажба?')) {
       try {
-        const updatedItems = items.map(item => item.id === id ? { ...item, availableSamples: item.availableSamples + 1 } : item)
-        const currentItem = items.find(item => item.id === id);
-        currentItem!.availableSamples += 1;
+        const updatedItems = items.map(item => item.id === id && item.capacity > item.availableSamples ? { ...item, availableSamples: item.availableSamples + 1 } : item)
+        const currentItem = updatedItems.find(item => item.id === id);
   
         await updateItem(currentItem!);
 
@@ -95,6 +93,66 @@ const Home: React.FC<HomeProps> = ({ user }) => {
     }
   };
 
+  const handleLoad = async (item: Item, capacity: number, resetMaxCapacity: boolean) => {
+    if (capacity < 0) {
+      showNotification('error', ERROR_MESSAGES.invalidNumber);
+      return;
+    }
+    if (item.warehouseCapacity < capacity) {
+      showNotification('error', `Няма достатъчно бройки на склад.`);
+      return;
+    }
+    try {
+      const updatedItem = {
+        ...item, 
+        capacity: item.capacity + capacity,
+        availableSamples: item.availableSamples + capacity,
+        warehouseCapacity: item.warehouseCapacity - capacity,
+      }
+      if (resetMaxCapacity) {
+        updatedItem.availableSamples = updatedItem.capacity;
+      }
+
+      await updateItem(updatedItem!);
+      showNotification('success', `Успешно заредени ${capacity} бр. от продукт: ${updatedItem.name}`);
+
+      const updatedItems = items.map(i => i.id === item.id ? updatedItem : i);
+      setItems(updatedItems);
+    } catch(error) {
+      showNotification('error', formNotificationErrorMessage(error));
+    }
+  }
+
+  const handleUnload = async (item: Item, capacity: number, resetMaxCapacity: boolean) => {
+    if (capacity < 0) {
+      showNotification('error', ERROR_MESSAGES.invalidNumber);
+      return;
+    }
+    if (item.availableSamples < capacity) {
+      showNotification('error', `Няма достатъчно налични бройки.`);
+      return;
+    }
+    try {
+      const updatedItem = {
+        ...item, 
+        capacity: item.capacity - capacity,
+        availableSamples: item.availableSamples - capacity,
+        warehouseCapacity: item.warehouseCapacity + capacity,
+      }
+      if (resetMaxCapacity) {
+        updatedItem.capacity = updatedItem.availableSamples;
+      }
+
+      await updateItem(updatedItem!);
+      showNotification('success', `Успешно върнати ${capacity} бр. от продукт: ${updatedItem.name} към склад.`);
+
+      const updatedItems = items.map(i => i.id === item.id ? updatedItem : i);
+      setItems(updatedItems);
+    } catch(error) {
+      showNotification('error', formNotificationErrorMessage(error));
+    }
+  }
+
   return (
     <div style={wrapperStyle}>
       {items.map(item => (
@@ -102,7 +160,9 @@ const Home: React.FC<HomeProps> = ({ user }) => {
                   user={user}
                   item={item} 
                   handleSell={handleSell} 
-                  handleUndoSale={handleUndoSale} 
+                  handleUndoSale={handleUndoSale}
+                  handleLoad={handleLoad}
+                  handleUnload={handleUnload}
                   handleDelete={handleDelete}
                   fetchItems={fetchItems} />
       ))}

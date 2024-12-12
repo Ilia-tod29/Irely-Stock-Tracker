@@ -7,10 +7,9 @@ import { generateReport } from '../services/reportsService';
 import DatePicker from 'react-datepicker';
 import DeleteIcon from '@mui/icons-material/Delete';
 import 'react-datepicker/dist/react-datepicker.css';
-import { ERROR_MESSAGES, ERROR_MESSAGES_NOTIFICATIONS } from '../utils/constants';
 import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
-import { showNotification } from '../utils/utils';
+import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 
 
 const Reports: React.FC<HomeProps> = ({ user }) => {
@@ -49,7 +48,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
         setGeneratedReport(newReport);
         handleOpen();
       } catch (error) {
-        showNotification('error', ERROR_MESSAGES_NOTIFICATIONS.default);
+        showNotification('error', formNotificationErrorMessage(error));
       }
     }
   };
@@ -62,7 +61,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
           fetchData();
           showNotification('success', 'Успешно запазен отчет.');
         } catch (error) {
-          showNotification('error', ERROR_MESSAGES_NOTIFICATIONS.default);
+          showNotification('error', formNotificationErrorMessage(error));
         }
     }
   }
@@ -74,7 +73,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
           fetchData();
           showNotification('success', 'Успешно изтрит отчет.');
         } catch (error) {
-          showNotification('error', ERROR_MESSAGES_NOTIFICATIONS.default);
+          showNotification('error', formNotificationErrorMessage(error));
         }
     }
   }

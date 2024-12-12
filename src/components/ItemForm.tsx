@@ -34,18 +34,19 @@ const ItemForm: React.FC<ItemFormProps> = ({
     const [selectedImage, setSelectedImage] = useState<string | null>(defaultItem.image !== '' ? defaultItem.image : null);
     const [itemName, setItemName] = useState(defaultItem.name);
     const [maxCapacity, setMaxCapacity] = useState(String(defaultItem.capacity));
+    const [warehouseCapacity, setWarehouseCapacity] = useState(String(defaultItem.warehouseCapacity));
     const [price, setPrice] = useState(String(defaultItem.price));
     const [serialNumber, setSerialNumber] = useState(String(defaultItem.serialNumber));
     const [availableImages, setAvailableImages] = useState<Image[]>([]);
     const [errors, setErrors] = useState({
         image: false,
         itemName: false,
-        maxCapacity: false,
+        warehouseCapacity: false,
         price: false,
         serialNumber: false,
     });
     const [errorMessages, setErrorMessages] = useState({
-        maxCapacityErrorMessage: '',
+        warehouseCapacityErrorMessage: '',
         priceErrorMessage: '',
     });
 
@@ -94,12 +95,12 @@ const ItemForm: React.FC<ItemFormProps> = ({
         setErrors({
             image: false,
             itemName: false,
-            maxCapacity: false,
+            warehouseCapacity: false,
             price: false,
             serialNumber: false,
         });
         setErrorMessages({
-            maxCapacityErrorMessage: '',
+            warehouseCapacityErrorMessage: '',
             priceErrorMessage: '',
         });
     };
@@ -108,19 +109,19 @@ const ItemForm: React.FC<ItemFormProps> = ({
         const newErrors = {
             image: selectedImage === null,
             itemName: itemName === '',
-            maxCapacity: maxCapacity === '',
+            warehouseCapacity: warehouseCapacity === '',
             price: price === '',
             serialNumber: serialNumber === '',            
         };
         const newErrorMessages = {
-            maxCapacityErrorMessage: maxCapacity === '' ? ERROR_MESSAGES.default : '',
+            warehouseCapacityErrorMessage: warehouseCapacity === '' ? ERROR_MESSAGES.default : '',
             priceErrorMessage: price === '' ? ERROR_MESSAGES.default : '',
             serialNumberErrorMessage: serialNumber === '' ? ERROR_MESSAGES.default : '',
         }
 
-        if (parseFloat(maxCapacity) < 0) {
-            newErrors.maxCapacity = true;
-            newErrorMessages.maxCapacityErrorMessage = ERROR_MESSAGES.invalidNumber;
+        if (parseFloat(warehouseCapacity) < 0) {
+            newErrors.warehouseCapacity = true;
+            newErrorMessages.warehouseCapacityErrorMessage = ERROR_MESSAGES.invalidNumber;
         }
 
         if (parseFloat(price) < 0) {
@@ -143,6 +144,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
         if (isValid) {
             const newItem: Item = {
                 id: '',
+                warehouseCapacity: parseFloat(warehouseCapacity),
                 capacity: parseFloat(maxCapacity),
                 availableSamples: parseFloat(maxCapacity),
                 image: selectedImage!,
@@ -213,15 +215,15 @@ const ItemForm: React.FC<ItemFormProps> = ({
                 </Tooltip>
             </Box>
             <TextField
-                label="Наличност"
-                value={maxCapacity}
+                label="Наличност на склад"
+                value={warehouseCapacity}
                 onChange={(e) => {
-                    handleChange(e, "maxCapacity", setMaxCapacity);
+                    handleChange(e, "warehouseCapacity", setWarehouseCapacity);
                 }}
                 required
                 type="number"
-                error={errors.maxCapacity}
-                helperText={errorMessages.maxCapacityErrorMessage}
+                error={errors.warehouseCapacity}
+                helperText={errorMessages.warehouseCapacityErrorMessage}
             />
             <TextField
                 label="Цена"
