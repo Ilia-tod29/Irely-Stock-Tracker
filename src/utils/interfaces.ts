@@ -106,3 +106,12 @@ export interface LoadFormProps {
 export interface LoaderProps {
   isLoading: boolean;
 }
+
+export interface Load {
+  id: string;
+  date: Timestamp;
+  itemName: string;
+  samples: number;
+  recordedBy: string;
+  isLoad: boolean;
+}

@@ -1,7 +1,7 @@
 import { auth, db } from '../firebaseConfig';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { collection, addDoc, getDocs, getDoc, query, where, Timestamp, updateDoc, deleteDoc, doc } from 'firebase/firestore';
-import { FirestoreUser, Image, Item, Report } from '../utils/interfaces';
+import { FirestoreUser, Image, Item, Load, Report } from '../utils/interfaces';
 import { deleteCookie, setCookie } from '../utils/utils';
 
 const formCurrentUser = async (dbUser: FirestoreUser) => {
@@ -262,4 +262,38 @@ export const getUserByEmail = async (email: string | null): Promise<FirestoreUse
         handlePermissionsDenied(error);
         throw error;
     }
-  };
+};
+
+export const addLoad = async (load: Load) => {
+    try {
+        const docRef = await addDoc(collection(db, 'Loads'), load);
+        return docRef.id;
+    } catch (error) {
+        handlePermissionsDenied(error);
+        throw error;
+    }
+};
+
+export const getLoads = async () => {
+    try {
+        const querySnapshot = await getDocs(collection(db, 'Loads'));
+        const sells: any[] = [];
+        querySnapshot.forEach((doc) => {
+            sells.push({ id: doc.id, ...doc.data() });
+        });
+        return sells;
+    } catch (error) {
+        handlePermissionsDenied(error);
+        throw error;
+    }
+};
+
+export const deleteLoad = async (loadId: string) => {
+    try {
+        const itemRef = doc(db, 'Loads', loadId);
+        await deleteDoc(itemRef);
+    } catch (error) {
+        handlePermissionsDenied(error);
+        throw error;
+    }
+};

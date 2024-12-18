@@ -10,6 +10,7 @@ import SignIn from './pages/SignIn';
 import Reports from './pages/Reports';
 import { getCookie, setCookie } from './utils/utils';
 import Sells from './pages/ Sells';
+import Loads from './pages/Loads';
 
 const App: React.FC = () => {
   return (
@@ -66,6 +67,7 @@ const AppContent: React.FC = () => {
               <Route path="/reports" element={<Reports user={user} />} />
               {user.isAdmin && (
                 <>
+                  <Route path="/loads" element={<Loads user={user} />} />
                   <Route path="/add-stock" element={<AddStock />} />
                   <Route path="/add-user" element={<AddUser />} />
                 </>

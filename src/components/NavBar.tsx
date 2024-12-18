@@ -80,6 +80,13 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
           <ListItemText primary="Отчети" />
         </ListItemButton>
         <Divider />
+        <ListItemButton component={NavLink}
+                        sx={drawerItemStyles} 
+                        onClick={handleDrawerToggle}
+                        to="/loads">
+          <ListItemText primary="Зареждания" />
+        </ListItemButton>
+        <Divider />
         {user.isAdmin && (
           <>
             <ListItemButton component={NavLink}
@@ -89,13 +96,6 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
               <ListItemText primary="Добави стока" />
             </ListItemButton>
             <Divider />
-            <ListItemButton component={NavLink} 
-                            sx={drawerItemStyles} 
-                            onClick={handleDrawerToggle}
-                            to="/add-user">
-              <ListItemText primary="Добави потребител" />
-            </ListItemButton>
-            <Divider />
           </>
         )}
       </List>
@@ -103,7 +103,7 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
   );
 
   return (
-    <AppBar position="static" sx={{background:"#41513B"}}>
+    <AppBar position="sticky" sx={{background:"#41513B"}}>
         <Toolbar>
             <IconButton edge="start" color="inherit" aria-label="menu" onClick={handleDrawerToggle} sx={{ display: { xs: 'block', sm: 'none' } }}>
                 <MenuIcon />
@@ -119,9 +119,9 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
                 <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/reports">Отчети</Button>
                 {user.isAdmin && (
                     <>
+                        <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/loads">Зареждания</Button>
                         <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/add-stock">Добави стока</Button>
-                        <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/add-user">Добави потребител</Button>
-                    </>
+                        </>
                 )}
             </Box>
             <Button color="inherit" onClick={handleMenu}>
@@ -134,11 +134,16 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
                 onClose={handleClose}
                 sx={{ '& .MuiPaper-root': { backgroundColor: '#C9DFD3' } }}
             >
-                <MenuItem onClick={async () => {
-                  handleClose()
-                  await signOutUser();
-                  setUser(DEFAULT_USER_STATE);
-                }} sx={{ backgroundColor: '#C9DFD3'}}>Изход</MenuItem>
+              {user.isAdmin && (
+                <>
+                  <MenuItem color="inherit" component={NavLink} to="/add-user" onClick={handleClose}>Добави потребител</MenuItem>
+                </>
+              )}
+              <MenuItem onClick={async () => {
+                handleClose()
+                await signOutUser();
+                setUser(DEFAULT_USER_STATE);
+              }} sx={{ backgroundColor: '#C9DFD3'}}>Изход</MenuItem>
             </Menu>
             <Drawer
                 variant="temporary"
