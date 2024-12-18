@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { AppBar, Toolbar, Typography, Button, Menu, MenuItem, IconButton, Drawer, List, ListItemButton, ListItemText, Box, Divider } from '@mui/material';
+import { AppBar, Toolbar, Typography, Button, Menu, MenuItem, IconButton, Drawer, List, ListItemButton, ListItemText, Box, Divider, MenuList } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
@@ -134,16 +134,18 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
                 onClose={handleClose}
                 sx={{ '& .MuiPaper-root': { backgroundColor: '#C9DFD3' } }}
             >
-              {user.isAdmin && (
-                <>
-                  <MenuItem color="inherit" component={NavLink} to="/add-user" onClick={handleClose}>Добави потребител</MenuItem>
-                </>
-              )}
-              <MenuItem onClick={async () => {
-                handleClose()
-                await signOutUser();
-                setUser(DEFAULT_USER_STATE);
-              }} sx={{ backgroundColor: '#C9DFD3'}}>Изход</MenuItem>
+              <MenuList>
+                {user.isAdmin && (
+                  <>
+                    <MenuItem color="inherit" component={NavLink} to="/add-user" onClick={handleClose}>Добави потребител</MenuItem>
+                  </>
+                )}
+                <MenuItem onClick={async () => {
+                  handleClose()
+                  await signOutUser();
+                  setUser(DEFAULT_USER_STATE);
+                }} sx={{ backgroundColor: '#C9DFD3'}}>Изход</MenuItem>
+              </MenuList>
             </Menu>
             <Drawer
                 variant="temporary"
