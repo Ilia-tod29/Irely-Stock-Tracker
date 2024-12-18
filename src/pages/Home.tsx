@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import CSS from "csstype";
 import ItemCard from '../components/ItemCard';
-import { Item, HomeProps } from '../utils/interfaces';
-import { addSell, deleteItem, getItems, updateItem } from '../services/firebaseService';
+import { Item, HomeProps, Load } from '../utils/interfaces';
+import { addLoad, addSell, deleteItem, getItems, updateItem } from '../services/firebaseService';
 import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
@@ -118,6 +118,14 @@ const Home: React.FC<HomeProps> = ({ user }) => {
       }
 
       await updateItem(updatedItem!);
+      const loadRecord = {
+        itemName: item.name,
+        samples: capacity,
+        date: Timestamp.fromDate(new Date()),
+        recordedBy: user.name,
+        isLoad: true,
+      } as Load
+      await addLoad(loadRecord);
       showNotification('success', `Успешно заредени ${capacity} бр. от продукт: ${updatedItem.name}`);
 
       const updatedItems = items.map(i => i.id === item.id ? updatedItem : i);
@@ -149,6 +157,14 @@ const Home: React.FC<HomeProps> = ({ user }) => {
       }
 
       await updateItem(updatedItem!);
+      const loadRecord = {
+        itemName: item.name,
+        samples: capacity,
+        date: Timestamp.fromDate(new Date()),
+        recordedBy: user.name,
+        isLoad: false,
+      } as Load
+      await addLoad(loadRecord);
       showNotification('success', `Успешно върнати ${capacity} бр. от продукт: ${updatedItem.name} към склад.`);
 
       const updatedItems = items.map(i => i.id === item.id ? updatedItem : i);
