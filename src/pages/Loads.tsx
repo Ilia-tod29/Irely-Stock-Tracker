@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Divider, IconButton, List, ListItem, ListItemText, Tooltip, Typography } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Divider, IconButton, List, ListItem, ListItemText, Tooltip, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import UploadIcon from '@mui/icons-material/Upload';
 import DownloadIcon from '@mui/icons-material/Download';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { HomeProps, Load } from '../utils/interfaces';
 import { ToastContainer } from 'react-toastify';
 import { deleteLoad, getLoads } from '../services/firebaseService';
 import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 import Loader from '../components/Loader';
+import { Timestamp } from 'firebase/firestore';
 
 
 const wrapperStyle = {
@@ -43,12 +45,25 @@ const iconStyle = {
 
 const Loads: React.FC<HomeProps> = ({ user }) => {
   const [loads, setLoads] = useState<Load[]>([]);
+  const [loadSummaries, setLoadSummaries] = useState<Map<string, Load[]>>(new Map<string, Load[]>());
   const [isFetchRunning, setIsFetchRunning] = useState(false);
-  const [deleteSellLoading, setDeleteSellLoading] = useState(false);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   useEffect(() => {
     fetchSells();
   }, []);
+
+  useEffect(() => {
+    const grouped = loads.reduce((acc, load) => {
+        const dateKey = load.date.toDate().toDateString();
+        if (!acc.has(dateKey)) {
+            acc.set(dateKey, []);
+        }
+        acc.get(dateKey)?.push(load);
+        return acc;
+        }, new Map<string, Load[]>());
+    setLoadSummaries(grouped);
+  }, [loads]);
 
   const fetchSells = async () => {
     setIsFetchRunning(true);
@@ -61,64 +76,107 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
     setIsFetchRunning(false);
   }
 
-  const handleDelete = async (sellId: string) => {
-    if (window.confirm('Сигурни ли сте, че искате да изтриете тази продажба?')) {
-        setDeleteSellLoading(true);
-        try {
-            await deleteLoad(sellId);
-            setLoads(loads.filter(sell => sell.id !== sellId));
-        } catch (error) {
-            showNotification('error', formNotificationErrorMessage(error));
+  
+    const handleSingleDelete = (loadId: string) => {
+        if (window.confirm('Сигурни ли сте, че искате да изтриете това зареждане?')) {
+            handleDelete(loadId);
+            setLoads(loads.filter(load => load.id !== loadId));
+            showNotification('success', 'Успешно изтрито зареждане');
         }
-        setDeleteSellLoading(false);
     }
-  }
-
-  return (
-    <div>
-        <Box sx={wrapperStyle}>
-            <Typography variant="h4" component="h1" sx={{ textAlign: 'center', mb: 2 }}>
-                Зареждания на стока
-            </Typography>
-            <List>
-                {loads.map(load => (
-                <>
-                    <Box sx={{display: 'flex', '@media (max-width: 500px)': { flexDirection: 'column'}}}>
-                        {user.isAdmin && <IconButton onClick={() => handleDelete(load.id)} disabled={deleteSellLoading} sx={{ color: 'red' }}>
-                            <DeleteIcon />
-                        </IconButton>}
-                        <ListItem key={load.id} sx={{display:'flex', justifyContent:'space-between', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
-                            <Box sx={iconStyle}>
-                                {load.isLoad ? 
-                                    <Tooltip title="Зареждане" sx={{mt: 1}}>
-                                        <UploadIcon sx={{ color: '#1876D2' }}></UploadIcon> 
-                                    </Tooltip> : 
-                                    <Tooltip title="Връщане към склад" sx={{mt: 1}}>
-                                        <DownloadIcon sx={{ color: '#D3302F' }}></DownloadIcon>
-                                    </Tooltip>
-                                }
+    
+    const handleDeleteAllForTheDay = (loadsToDelete: Load[]) => {
+        const date = new Date(loads[0].date.seconds * 1000).toLocaleDateString('bg-BG', {
+            year: 'numeric',
+            month: 'numeric',
+            day: 'numeric'
+        })
+        if (window.confirm(`Сигурни ли сте, че искате да изтриете всички зареждания за ${date}?`)) {
+            loadsToDelete.forEach(async (loadToDelete) => {
+                await handleDelete(loadToDelete.id);
+            })
+            const idsToRemove = loadsToDelete.map(load => load.id);
+            setLoads(loads.filter(load => !idsToRemove.includes(load.id)));
+            showNotification('success', `Успешно изтрито зареждане за ${date}`);
+        }
+    }
+    
+    const handleDelete = async (loadId: string) => {
+        setDeleteLoading(true);
+        try {
+            await deleteLoad(loadId);
+      } catch (error) {
+            showNotification('error', formNotificationErrorMessage(error));
+      }
+      setDeleteLoading(false);
+    }
+    
+    return (
+        <div>
+            <Box sx={wrapperStyle}>
+                <Typography variant="h4" component="h1" sx={{ textAlign: 'center', mb: 2 }}>
+                    Зареждания на стока
+                </Typography>
+                {Array.from(loadSummaries.entries()).map(([date, loads]) => (
+                    <Accordion key={date} sx={{borderRadius: '10px', mb: 1}}>
+                        <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{border: 'none'}}>
+                            <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { flexDirection: 'column'}}}>
+                                <IconButton onClick={() => {handleDeleteAllForTheDay(loads)}} disabled={deleteLoading} sx={{ color: 'red' }}>
+                                    <DeleteIcon />
+                                </IconButton>
+                                <Typography sx={{ paddingTop: '7px' }}>
+                                    За: {new Date(date).toLocaleDateString('bg-BG', {
+                                            weekday: 'long',
+                                            year: 'numeric',
+                                            month: 'numeric',
+                                            day: 'numeric'
+                                        })}           
+                                </Typography>
                             </Box>
-                            <ListItemText primary={`Продукт: ${load.itemName}`} sx={listItemStyle}/>
-                            <ListItemText primary={`Количество: ${load.samples}`} sx={listItemStyle} />
-                            <ListItemText primary={`Продаден на: ${new Date(load.date.seconds * 1000).toLocaleString('bg-BG', {
-                                year: 'numeric',
-                                month: 'numeric',
-                                day: 'numeric',
-                                hour: 'numeric',
-                                minute: 'numeric',
-                            })}`}  sx={listItemStyle}/>
-                            <ListItemText primary={`Добавен от: ${load.recordedBy}`} sx={listItemStyle}/>
-                        </ListItem>
-                    </Box>
-                    <Divider />
-                </>
+                        </AccordionSummary>
+                        <AccordionDetails>
+                        <List>
+                            {loads.map((load: Load) => (
+                                <>
+                                    <Box sx={{display: 'flex', '@media (max-width: 500px)': { flexDirection: 'column'}}}>
+                                        {user.isAdmin && <IconButton onClick={() => handleSingleDelete(load.id)} disabled={deleteLoading} sx={{ color: 'red' }}>
+                                            <DeleteIcon />
+                                        </IconButton>}
+                                        <ListItem key={load.id} sx={{display:'flex', justifyContent:'space-between', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
+                                            <Box sx={iconStyle}>
+                                                {load.isLoad ? 
+                                                    <Tooltip title="Зареждане" sx={{mt: 1}}>
+                                                        <UploadIcon sx={{ color: '#1876D2' }}></UploadIcon> 
+                                                    </Tooltip> : 
+                                                    <Tooltip title="Връщане към склад" sx={{mt: 1}}>
+                                                        <DownloadIcon sx={{ color: '#D3302F' }}></DownloadIcon>
+                                                    </Tooltip>
+                                                }
+                                            </Box>
+                                            <ListItemText primary={`Продукт: ${load.itemName}`} sx={listItemStyle}/>
+                                            <ListItemText primary={`Количество: ${load.samples}`} sx={listItemStyle} />
+                                            <ListItemText primary={`Продаден на: ${new Date(load.date.seconds * 1000).toLocaleString('bg-BG', {
+                                                year: 'numeric',
+                                                month: 'numeric',
+                                                day: 'numeric',
+                                                hour: 'numeric',
+                                                minute: 'numeric',
+                                            })}`}  sx={listItemStyle}/>
+                                            <ListItemText primary={`Добавен от: ${load.recordedBy}`} sx={listItemStyle}/>
+                                        </ListItem>
+                                    </Box>
+                                    <Divider />
+                                </>
+                            ))}
+                            </List>
+                        </AccordionDetails>
+                    </Accordion>
                 ))}
-            </List>
-        </Box>
-        <ToastContainer />
-        <Loader isLoading={isFetchRunning}></Loader>
-    </div>
-  );
+            </Box>
+            <ToastContainer />
+            <Loader isLoading={isFetchRunning}></Loader>
+        </div>
+    );
 };
 
 export default Loads;
