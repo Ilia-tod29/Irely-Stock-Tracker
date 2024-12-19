@@ -155,7 +155,7 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
                                             </Box>
                                             <ListItemText primary={`Продукт: ${load.itemName}`} sx={listItemStyle}/>
                                             <ListItemText primary={`Количество: ${load.samples}`} sx={listItemStyle} />
-                                            <ListItemText primary={`Продаден на: ${new Date(load.date.seconds * 1000).toLocaleString('bg-BG', {
+                                            <ListItemText primary={`${load.isLoad ? 'Зареден на' : 'Върнат на'} на: ${new Date(load.date.seconds * 1000).toLocaleString('bg-BG', {
                                                 year: 'numeric',
                                                 month: 'numeric',
                                                 day: 'numeric',
