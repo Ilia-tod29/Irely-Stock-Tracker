@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
-import { Card, CardContent, CardMedia, Button, Typography, Box, IconButton } from '@mui/material';
+import { Card, CardContent, CardMedia, Button, Typography, Box, IconButton, Tooltip } from '@mui/material';
 import { ItemCardProps } from '../utils/interfaces'; 
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditItem from './EditItem';
 import LoadForm from './LoadForm';
+import SelectCheckbox, { selectableCardSx } from './SelectCheckbox';
+import useSelectableCard from '../hooks/useSelectableCard';
+import { useCurrency } from '../context/CurrencyContext';
 
   
 const ItemCard: React.FC<ItemCardProps> = ({ 
@@ -13,13 +16,18 @@ const ItemCard: React.FC<ItemCardProps> = ({
         handleUndoSale,
         handleLoad,
         handleUnload,
-        handleDelete,
+        handleArchive,
         fetchItems,
+        isSelected,
+        isSelectionActive,
+        handleToggleSelect,
     }) => {
+    const selectableCardProps = useSelectableCard(user.isAdmin, isSelectionActive, () => handleToggleSelect(item.id));
+    const { formatAmount } = useCurrency();
     
     const [sellLoading, setSellLoading] = useState(false);
     const [undoSellLoading, setUndoSellLoading] = useState(false);
-    const [deleteItemLoading, setDeleteItemLoading] = useState(false);
+    const [archiveItemLoading, setArchiveItemLoading] = useState(false);
 
     const sell = async (id: string) => {
         setSellLoading(true);
@@ -33,21 +41,28 @@ const ItemCard: React.FC<ItemCardProps> = ({
         setUndoSellLoading(false);
     }
 
-    const deleteItem = async (id: string) => {
-        setDeleteItemLoading(true);
-        await handleDelete(id);
-        setDeleteItemLoading(false);
+    const archiveItem = async (id: string) => {
+        setArchiveItemLoading(true);
+        await handleArchive(id);
+        setArchiveItemLoading(false);
     }
 
     return (
-        <Card key={item.id} sx={{ display: 'flex', flexDirection: 'column', width: 300, m: 3, '&:hover': { transform: 'scale(1.05)' }, transition: 'transform 0.3s' }}>
-            {user.isAdmin && (<Box sx={{display: "flex", justifyContent: "space-between", m: 1}}>
+        <Card key={item.id} {...selectableCardProps} sx={{ display: 'flex', flexDirection: 'column', width: 320, m: 3, '&:hover': { transform: 'scale(1.05)' }, transition: 'transform 0.3s', outline: isSelected ? '3px solid #41513B' : 'none', ...(user.isAdmin ? selectableCardSx : {}) }}>
+            {user.isAdmin && (<Box sx={{display: "flex", justifyContent: "space-between", alignItems: "center", m: 1}}>
                 <EditItem currentItem={item} fetchItems={fetchItems}></EditItem>
                 <LoadForm buttonName='Зареди' formName='Зареди стока' currentItem={item} handler={handleLoad} />
                 <LoadForm buttonName='Върни' formName='Върни стока към склад' currentItem={item} handler={handleUnload} />
-                <IconButton onClick={() => deleteItem(item.id)} disabled={deleteItemLoading} sx={{ color: 'red' }}>
-                    <DeleteIcon />
-                </IconButton>
+                <Box sx={{ display: "flex", alignItems: "center" }}>
+                    <Tooltip title="Архивирай">
+                        <span>
+                            <IconButton onClick={() => archiveItem(item.id)} disabled={archiveItemLoading} sx={{ color: 'red' }}>
+                                <DeleteIcon />
+                            </IconButton>
+                        </span>
+                    </Tooltip>
+                    <SelectCheckbox itemName={item.name} isSelected={isSelected} isSelectionActive={isSelectionActive} onToggle={() => handleToggleSelect(item.id)} />
+                </Box>
             </Box>)}
             <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center" }}>
                 Сериен номер: {item.serialNumber}
@@ -64,7 +79,7 @@ const ItemCard: React.FC<ItemCardProps> = ({
                     {item.name}
                 </Typography>
                 <Typography variant="body1" color="text.secondary" sx={{display: "flex", justifyContent:"center" }}>
-                    Цена: {item.price}лв
+                    Цена: {formatAmount(item.price)}
                 </Typography>
                 <Box sx={{display: 'flex', justifyContent: 'space-between'}}>
                     <Typography variant="body1" color="text.secondary" sx={{mb:"5px", display: "flex", justifyContent:"center", textAlign:"center"}}>

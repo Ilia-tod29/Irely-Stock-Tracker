@@ -1,7 +1,7 @@
 import { auth, db } from '../firebaseConfig';
 import { signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
-import { collection, addDoc, getDocs, getDoc, query, where, Timestamp, updateDoc, deleteDoc, doc } from 'firebase/firestore';
-import { FirestoreUser, Image, Item, Load, Report } from '../utils/interfaces';
+import { collection, addDoc, getDocs, getDoc, query, where, orderBy, Timestamp, updateDoc, deleteDoc, doc, deleteField, writeBatch, WriteBatch, DocumentReference } from 'firebase/firestore';
+import { FirestoreUser, Image, Item, Load, Report, Sell } from '../utils/interfaces';
 import { deleteCookie, setCookie } from '../utils/utils';
 
 const formCurrentUser = async (dbUser: FirestoreUser) => {
@@ -84,7 +84,7 @@ export const addItem = async (item: {
     }
 };
 
-export const getItems: () => Promise<Item[]> = async () => {
+const getAllItems: () => Promise<Item[]> = async () => {
     try {
         const querySnapshot = await getDocs(collection(db, 'Items'));
         const items: Item[] = [];
@@ -96,6 +96,17 @@ export const getItems: () => Promise<Item[]> = async () => {
         handlePermissionsDenied(error);
         throw error;
     }
+};
+
+// Items created before archiving existed have no isArchived field, so they count as active.
+export const getItems: () => Promise<Item[]> = async () => {
+    const items = await getAllItems();
+    return items.filter(item => !item.isArchived);
+};
+
+export const getArchivedItems: () => Promise<Item[]> = async () => {
+    const items = await getAllItems();
+    return items.filter(item => item.isArchived);
 };
 
 export const updateItem = async (item: Item) => {
@@ -115,6 +126,36 @@ export const updateItem = async (item: Item) => {
         handlePermissionsDenied(error);
         throw error;
     }
+};
+
+// Firestore allows at most 500 writes in one batch.
+const BATCH_LIMIT = 500;
+
+// Each batch is all-or-nothing, so a failed write never leaves part of a selection changed.
+const writeItemsInBatches = async (itemIds: string[], write: (batch: WriteBatch, itemRef: DocumentReference) => void) => {
+    try {
+        for (let i = 0; i < itemIds.length; i += BATCH_LIMIT) {
+            const batch = writeBatch(db);
+            itemIds.slice(i, i + BATCH_LIMIT).forEach(itemId => write(batch, doc(db, 'Items', itemId)));
+            await batch.commit();
+        }
+    } catch (error) {
+        handlePermissionsDenied(error);
+        throw error;
+    }
+};
+
+export const archiveItems = async (itemIds: string[], archivedBy: string) => {
+    const archivedAt = Timestamp.now();
+    await writeItemsInBatches(itemIds, (batch, itemRef) => batch.update(itemRef, { isArchived: true, archivedAt, archivedBy }));
+};
+
+export const restoreItems = async (itemIds: string[]) => {
+    await writeItemsInBatches(itemIds, (batch, itemRef) => batch.update(itemRef, { isArchived: false, archivedAt: deleteField(), archivedBy: deleteField() }));
+};
+
+export const deleteItems = async (itemIds: string[]) => {
+    await writeItemsInBatches(itemIds, (batch, itemRef) => batch.delete(itemRef));
 };
 
 export const deleteItem = async (itemId: string) => {
@@ -145,6 +186,23 @@ export const getSells = async () => {
             sells.push({ id: doc.id, ...doc.data() });
         });
         return sells;
+    } catch (error) {
+        handlePermissionsDenied(error);
+        throw error;
+    }
+};
+
+// Both bounds are inclusive. A range filter and orderBy on the same field need no composite index.
+export const getSellsInRange = async (from: Date, to: Date): Promise<Sell[]> => {
+    try {
+        const sellsQuery = query(
+            collection(db, 'Sells'),
+            where('date', '>=', Timestamp.fromDate(from)),
+            where('date', '<=', Timestamp.fromDate(to)),
+            orderBy('date', 'desc'),
+        );
+        const querySnapshot = await getDocs(sellsQuery);
+        return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Sell));
     } catch (error) {
         handlePermissionsDenied(error);
         throw error;

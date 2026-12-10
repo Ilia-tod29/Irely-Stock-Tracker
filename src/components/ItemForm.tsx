@@ -8,6 +8,7 @@ import { ERROR_MESSAGES } from '../utils/constants';
 import { ToastContainer } from 'react-toastify';
 import CloseIcon from '@mui/icons-material/Close';
 import { showNotification } from '../utils/utils';
+import { useCurrency } from '../context/CurrencyContext';
 
 const formStyle = { 
     display: 'flex', 
@@ -25,17 +26,24 @@ const formStyle = {
     }
 };
 
+// Rounds to cents and drops trailing zeros, the way a number input shows its value.
+const toPriceInput = (amount: number) => String(Math.round(amount * 100) / 100);
+
 const ItemForm: React.FC<ItemFormProps> = ({ 
     formName,
     defaultItem,
     submitData,
     handleClose,
 }) => {
+    const { currency, fromEur, toEur } = useCurrency();
     const [selectedImage, setSelectedImage] = useState<string | null>(defaultItem.image !== '' ? defaultItem.image : null);
     const [itemName, setItemName] = useState(defaultItem.name);
     const [maxCapacity, setMaxCapacity] = useState(String(defaultItem.capacity));
     const [warehouseCapacity, setWarehouseCapacity] = useState(String(defaultItem.warehouseCapacity));
-    const [price, setPrice] = useState(String(defaultItem.price));
+    // The field shows the price in the selected currency; priceEur keeps the exact amount saved.
+    // An untouched price is saved unchanged, not rounded to what the field shows.
+    const [price, setPrice] = useState(() => toPriceInput(fromEur(defaultItem.price)));
+    const [priceEur, setPriceEur] = useState(defaultItem.price);
     const [serialNumber, setSerialNumber] = useState(String(defaultItem.serialNumber));
     const [availableImages, setAvailableImages] = useState<Image[]>([]);
     const [errors, setErrors] = useState({
@@ -55,6 +63,18 @@ const ItemForm: React.FC<ItemFormProps> = ({
     useEffect(() => {
         fetchImages()
     }, [availableImages]);
+
+    // When the currency changes while the form is open, show the same price in the new currency.
+    useEffect(() => {
+        setPrice(toPriceInput(fromEur(priceEur)));
+        // priceEur is left out on purpose: re-running on every keystroke would reformat what the user types.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [currency]);
+
+    const handlePriceChange = (value: string) => {
+        setPrice(value);
+        setPriceEur(value === '' ? 0 : toEur(parseFloat(value)));
+    };
 
     const fetchImages = async () => {
         const dbImages = await getImages();
@@ -93,6 +113,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
         setItemName('');
         setWarehouseCapacity('0');
         setPrice('0');
+        setPriceEur(0);
         setSerialNumber('0');
         setErrors({
             image: false,
@@ -152,7 +173,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
                 availableSamples: parseFloat(maxCapacity),
                 image: selectedImage!,
                 name: itemName,
-                price: parseFloat(price),
+                price: priceEur,
                 serialNumber: parseFloat(serialNumber),
             }
 
@@ -230,10 +251,10 @@ const ItemForm: React.FC<ItemFormProps> = ({
                 helperText={errorMessages.warehouseCapacityErrorMessage}
             />
             <TextField
-                label="Цена"
+                label={`Цена (${currency === 'EUR' ? '€' : 'лв.'})`}
                 value={price}
                 onChange={(e) => {
-                    handleChange(e, "price", setPrice);
+                    handleChange(e, "price", handlePriceChange);
                 }}
                 required
                 type="number"

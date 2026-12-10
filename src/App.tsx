@@ -11,12 +11,16 @@ import Reports from './pages/Reports';
 import { getCookie, setCookie } from './utils/utils';
 import Sells from './pages/ Sells';
 import Loads from './pages/Loads';
+import Archive from './pages/Archive';
+import { CurrencyProvider } from './context/CurrencyContext';
 
 const App: React.FC = () => {
   return (
-    <Router>
-      <AppContent />
-    </Router>
+    <CurrencyProvider>
+      <Router>
+        <AppContent />
+      </Router>
+    </CurrencyProvider>
   );
 };
 
@@ -68,6 +72,7 @@ const AppContent: React.FC = () => {
               {user.isAdmin && (
                 <>
                   <Route path="/loads" element={<Loads user={user} />} />
+                  <Route path="/archive" element={<Archive />} />
                   <Route path="/add-stock" element={<AddStock />} />
                   <Route path="/add-user" element={<AddUser />} />
                 </>

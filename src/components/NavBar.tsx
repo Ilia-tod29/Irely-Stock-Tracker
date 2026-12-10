@@ -1,10 +1,12 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { AppBar, Toolbar, Typography, Button, Menu, MenuItem, IconButton, Drawer, List, ListItemButton, ListItemText, Box, Divider, MenuList } from '@mui/material';
+import { AppBar, Toolbar, Typography, Button, Menu, MenuItem, IconButton, Drawer, List, ListItemButton, ListItemText, Box, Divider, MenuList, ListItemIcon } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 import ArrowDropUpIcon from '@mui/icons-material/ArrowDropUp';
-import { DefaultProps } from '../utils/interfaces'; 
+import CheckIcon from '@mui/icons-material/Check';
+import { Currency, DefaultProps } from '../utils/interfaces'; 
+import { useCurrency } from '../context/CurrencyContext';
 import { signOutUser } from '../services/firebaseService';
 import { DEFAULT_USER_STATE } from '../utils/constants';
 
@@ -32,6 +34,13 @@ const navLinkStyles = {
     },
   };
 
+  const CURRENCY_OPTIONS: { value: Currency, symbol: string, label: string }[] = [
+    { value: 'EUR', symbol: '€', label: 'Евро (€)' },
+    { value: 'BGN', symbol: 'лв.', label: 'Лева (лв.)' },
+  ];
+
+  const menuStyles = { '& .MuiPaper-root': { backgroundColor: '#C9DFD3' } };
+
   const drawerItemStyles = {
     fontWeight: 'bold',
     '&.active::after': {
@@ -43,6 +52,14 @@ const navLinkStyles = {
 const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
   const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
   const [mobileOpen, setMobileOpen] = React.useState(false);
+  const [currencyAnchorEl, setCurrencyAnchorEl] = React.useState<null | HTMLElement>(null);
+  const { currency, setCurrency } = useCurrency();
+  const currencySymbol = CURRENCY_OPTIONS.find(option => option.value === currency)!.symbol;
+
+  const selectCurrency = (newCurrency: Currency) => {
+    setCurrency(newCurrency);
+    setCurrencyAnchorEl(null);
+  };
 
   const handleMenu = (event: React.MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -80,15 +97,22 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
           <ListItemText primary="Отчети" />
         </ListItemButton>
         <Divider />
-        <ListItemButton component={NavLink}
-                        sx={drawerItemStyles} 
-                        onClick={handleDrawerToggle}
-                        to="/loads">
-          <ListItemText primary="Зареждания" />
-        </ListItemButton>
-        <Divider />
         {user.isAdmin && (
           <>
+            <ListItemButton component={NavLink}
+                            sx={drawerItemStyles} 
+                            onClick={handleDrawerToggle}
+                            to="/loads">
+              <ListItemText primary="Зареждания" />
+            </ListItemButton>
+            <Divider />
+            <ListItemButton component={NavLink}
+                            sx={drawerItemStyles} 
+                            onClick={handleDrawerToggle}
+                            to="/archive">
+              <ListItemText primary="Архив" />
+            </ListItemButton>
+            <Divider />
             <ListItemButton component={NavLink}
                             sx={drawerItemStyles} 
                             onClick={handleDrawerToggle}
@@ -120,10 +144,30 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
                 {user.isAdmin && (
                     <>
                         <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/loads">Зареждания</Button>
+                        <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/archive">Архив</Button>
                         <Button color="inherit" sx={navLinkStyles} component={NavLink} to="/add-stock">Добави стока</Button>
                         </>
                 )}
             </Box>
+            <Button color="inherit" onClick={(event) => setCurrencyAnchorEl(event.currentTarget)} aria-label={`Валута: ${currencySymbol}`}>
+                {currencySymbol}
+                {currencyAnchorEl ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
+            </Button>
+            <Menu
+                anchorEl={currencyAnchorEl}
+                open={Boolean(currencyAnchorEl)}
+                onClose={() => setCurrencyAnchorEl(null)}
+                sx={menuStyles}
+            >
+              <MenuList>
+                {CURRENCY_OPTIONS.map(option => (
+                  <MenuItem key={option.value} selected={option.value === currency} onClick={() => selectCurrency(option.value)}>
+                    <ListItemIcon>{option.value === currency && <CheckIcon fontSize="small" />}</ListItemIcon>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </MenuList>
+            </Menu>
             <Button color="inherit" onClick={handleMenu}>
                 {user.name}
                 {anchorEl ? <ArrowDropUpIcon /> : <ArrowDropDownIcon />}
@@ -132,7 +176,7 @@ const NavBar: React.FC<DefaultProps> = ({ user, setUser }) => {
                 anchorEl={anchorEl}
                 open={Boolean(anchorEl) && user != null}
                 onClose={handleClose}
-                sx={{ '& .MuiPaper-root': { backgroundColor: '#C9DFD3' } }}
+                sx={menuStyles}
             >
               <MenuList>
                 {user.isAdmin && (

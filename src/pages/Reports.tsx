@@ -1,16 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Box, Typography, Accordion, AccordionSummary, AccordionDetails, List, ListItem, ListItemText, Button, TextField, Modal, Divider, IconButton } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { addReport, deleteReport, getReports, getSells } from '../services/firebaseService';
-import { Report, Sell, HomeProps } from '../utils/interfaces';
+import { Report, Sell, HomeProps, Period } from '../utils/interfaces';
 import { generateReport } from '../services/reportsService';
 import DatePicker from 'react-datepicker';
 import DeleteIcon from '@mui/icons-material/Delete';
 import 'react-datepicker/dist/react-datepicker.css';
 import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
-import { formNotificationErrorMessage, showNotification } from '../utils/utils';
+import { formNotificationErrorMessage, isWithinPeriod, showNotification } from '../utils/utils';
 import Loader from '../components/Loader';
+import { useCurrency } from '../context/CurrencyContext';
+import PeriodFilter from '../components/PeriodFilter';
 
 
 const Reports: React.FC<HomeProps> = ({ user }) => {
@@ -23,6 +25,14 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
   const [saveLoading, setSaveLoading] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [isFetchRunning, setIsFetchRunning] = useState(false);
+  const { formatAmount } = useCurrency();
+  // Filters by the day a report is for ("За:"). null shows all reports.
+  const [period, setPeriod] = useState<Period | null>(null);
+
+  const visibleReports = useMemo(
+    () => period ? reports.filter(report => isWithinPeriod(report.date.toDate(), period)) : reports,
+    [reports, period],
+  );
 
   const handleOpen = () => setOpen(true);
   const handleClose = () => setOpen(false);
@@ -120,14 +130,21 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
             <DatePicker
             selected={selectedDate}
             onChange={(date) => setSelectedDate(date)}
-            dateFormat="dd/MM/YYYY"
-            customInput={<TextField label="Select Date" />}
+            locale="bg"
+            dateFormat="dd.MM.yyyy"
+            customInput={<TextField label="Дата на отчета" />}
             />
             <Button variant="contained" color="primary" onClick={handleGenerateReport} disabled={reportLoading} sx={{ ml: 4 }}>
                 Генерирай отчет
             </Button>
         </Box>
       </Box>
+      <PeriodFilter period={period} onChange={setPeriod} allowAll sx={{ justifyContent: { xs: 'center', sm: 'flex-start' }, mb: 3 }} />
+      {!isFetchRunning && visibleReports.length === 0 && (
+        <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 4 }}>
+          {period ? 'Няма отчети за избрания период.' : 'Няма отчети.'}
+        </Typography>
+      )}
       <Modal open={open} onClose={handleClose} sx={{display: 'flex', justifyContent: 'center', alignItems: 'center'}}>
         <Box sx={{ maxWidth: 400, maxHeight: 400, bgcolor: 'background.paper', borderRadius: '10px', boxShadow: 24, p: 4 }}>
             <Typography variant="h4" component="h2">
@@ -156,7 +173,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
                     </Typography>
                     <Divider sx={{mb: 1, mt: 1}}/>
                     <Typography variant="h6">
-                        <strong>Печалба:</strong> {generatedReport.profit} лв.
+                        <strong>Печалба:</strong> {formatAmount(generatedReport.profit)}
                     </Typography>
                     <Divider sx={{mb: 1, mt: 1}}/>
                 </Box>
@@ -171,7 +188,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
             </Box>
         </Box>
       </Modal>
-      {reports.map(report => (
+      {visibleReports.map(report => (
         <Accordion key={report.id} sx={{borderRadius: '10px', mb: 1}}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{border: 'none'}}>
             <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { flexDirection: 'column'}}}>
@@ -202,7 +219,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
                 </Typography>
                 <Divider sx={{mb: 1, mt: 1}} />
                 <Typography sx={{ paddingTop: '7px' }}>
-                    <strong>Печалба: {report.profit} лв.</strong>
+                    <strong>Печалба: {formatAmount(report.profit)}</strong>
                 </Typography>
             </Box>
           </AccordionSummary>
@@ -233,7 +250,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
                                 minute: 'numeric',
                             })}`}  sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
                             <ListItemText primary={`Продаден от: ${sell.soldBy}`} sx={{width: '25%', display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
-                            <ListItemText primary={`Цена: ${sell.price} лв.`} sx={{display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}} />
+                            <ListItemText primary={`Цена: ${formatAmount(sell.price)}`} sx={{display:'flex', justifyContent:'center', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}} />
                         </ListItem>
                         <Divider />
                     </>

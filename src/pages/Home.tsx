@@ -2,12 +2,16 @@ import React, { useEffect, useState } from 'react';
 import CSS from "csstype";
 import ItemCard from '../components/ItemCard';
 import { Item, HomeProps, Load } from '../utils/interfaces';
-import { addLoad, addSell, deleteItem, getItems, updateItem } from '../services/firebaseService';
+import { Button } from '@mui/material';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { addLoad, addSell, archiveItems, getItems, updateItem } from '../services/firebaseService';
 import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
 import { ERROR_MESSAGES } from '../utils/constants';
 import Loader from '../components/Loader';
+import SelectionBar, { SELECTION_BAR_CLEARANCE } from '../components/SelectionBar';
+import useSelection from '../hooks/useSelection';
 
 const wrapperStyle: CSS.Properties = {
     display: 'flex',
@@ -19,6 +23,8 @@ const wrapperStyle: CSS.Properties = {
 const Home: React.FC<HomeProps> = ({ user }) => {
   const [items, setItems] = useState<Item[]>([]);
   const [isFetchRunning, setIsFetchRunning] = useState(false);
+  const [isBulkActionRunning, setIsBulkActionRunning] = useState(false);
+  const selection = useSelection();
 
   useEffect(() => {
     fetchItems();
@@ -80,20 +86,30 @@ const Home: React.FC<HomeProps> = ({ user }) => {
     }
   };
 
-  const handleDelete = async (id: string) => {
+  const archive = async (ids: string[], successMessage: string) => {
+    try {
+      await archiveItems(ids, user.name);
+      showNotification('success', successMessage);
+      setItems(prevItems => prevItems.filter(item => !ids.includes(item.id)));
+      selection.deselect(ids);
+    } catch(error) {
+      showNotification('error', formNotificationErrorMessage(error));
+    }
+  };
+
+  const handleArchive = async (id: string) => {
     const currentItem = items.find(item => item.id === id);
-    if (window.confirm(`Сигурни ли сте, че искате да премахнете продукт: ${currentItem?.name}?`)) {
-      try {
-        const updatedItems = items.filter(item => item.id !== id)
+    if (window.confirm(`Сигурни ли сте, че искате да архивирате продукт: ${currentItem?.name}?`)) {
+      await archive([id], `Успешно архивиран продукт: ${currentItem?.name}`);
+    }
+  };
 
-        await deleteItem(id);
-
-        showNotification('success', `Успешно премахнат продукт: ${currentItem?.name}`);
-
-        setItems(updatedItems);
-      } catch(error) {
-        showNotification('error', formNotificationErrorMessage(error));
-      }
+  const handleArchiveSelected = async () => {
+    const ids = Array.from(selection.selectedIds);
+    if (window.confirm(`Сигурни ли сте, че искате да архивирате избраните продукти (${ids.length})?`)) {
+      setIsBulkActionRunning(true);
+      await archive(ids, `Успешно архивирани продукти: ${ids.length}`);
+      setIsBulkActionRunning(false);
     }
   };
 
@@ -176,7 +192,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
   }
 
   return (
-    <div style={wrapperStyle}>
+    <div style={{ ...wrapperStyle, paddingBottom: selection.selectedIds.size > 0 ? SELECTION_BAR_CLEARANCE : 0 }}>
       {items.map(item => (
         <ItemCard key={item.id} 
         user={user}
@@ -185,9 +201,24 @@ const Home: React.FC<HomeProps> = ({ user }) => {
         handleUndoSale={handleUndoSale}
         handleLoad={handleLoad}
         handleUnload={handleUnload}
-        handleDelete={handleDelete}
-        fetchItems={fetchItems} />
+        handleArchive={handleArchive}
+        fetchItems={fetchItems}
+        isSelected={selection.selectedIds.has(item.id)}
+        isSelectionActive={selection.selectedIds.size > 0}
+        handleToggleSelect={selection.toggle} />
       ))}
+      {user.isAdmin && (
+        <SelectionBar
+          selectedCount={selection.selectedIds.size}
+          totalCount={items.length}
+          onSelectAll={() => selection.selectAll(items.map(item => item.id))}
+          onClear={selection.clear}
+          disabled={isBulkActionRunning}>
+          <Button variant="contained" color="error" size="small" startIcon={<DeleteIcon />} onClick={handleArchiveSelected} disabled={isBulkActionRunning}>
+            Архивирай
+          </Button>
+        </SelectionBar>
+      )}
       <Loader isLoading={isFetchRunning}></Loader>
       <ToastContainer />
     </div>

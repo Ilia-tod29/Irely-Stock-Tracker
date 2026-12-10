@@ -1,3 +1,5 @@
+import { ReactNode } from 'react';
+import { SxProps, Theme } from '@mui/material';
 import { Timestamp } from 'firebase/firestore';
 
 export interface User {
@@ -52,6 +54,10 @@ export interface Item {
   warehouseCapacity: number,
   price: number,
   serialNumber: number,
+  isArchived?: boolean,
+  archivedAt?: Timestamp,
+  // Missing on items archived before this was recorded.
+  archivedBy?: string,
 }
 
 export interface Report {
@@ -71,13 +77,9 @@ export interface Sell {
 }
 
 export interface SellListProps {
-  sells: Sell[]
-}
-
-export interface SellsPageProps {
   user: User,
   sells: Sell[],
-  handleDelete: (id: string) => void,
+  handleDelete: (id: string) => Promise<void>,
 }
 
 export interface ItemCardProps {
@@ -87,8 +89,36 @@ export interface ItemCardProps {
   handleUndoSale: (id: string) => void,
   handleLoad: (item: Item, capacity: number, resetMaxCapacity: boolean, handleClose: () => void) => void,
   handleUnload: (item: Item, capacity: number, resetMaxCapacity: boolean, handleClose: () => void) => void,
-  handleDelete: (id: string) => void,
-  fetchItems: () => Promise<Item[]>
+  handleArchive: (id: string) => void,
+  fetchItems: () => Promise<Item[]>,
+  isSelected: boolean,
+  isSelectionActive: boolean,
+  handleToggleSelect: (id: string) => void,
+}
+
+export interface ArchivedItemCardProps {
+  item: Item,
+  handleRestore: (id: string) => Promise<void>,
+  handleDelete: (id: string) => Promise<void>,
+  isSelected: boolean,
+  isSelectionActive: boolean,
+  handleToggleSelect: (id: string) => void,
+}
+
+export interface SelectCheckboxProps {
+  itemName: string,
+  isSelected: boolean,
+  isSelectionActive: boolean,
+  onToggle: () => void,
+}
+
+export interface SelectionBarProps {
+  selectedCount: number,
+  totalCount: number,
+  onSelectAll: () => void,
+  onClear: () => void,
+  disabled: boolean,
+  children: ReactNode,
 }
 
 export interface EditItemProps {
@@ -114,4 +144,17 @@ export interface Load {
   samples: number;
   recordedBy: string;
   isLoad: boolean;
+}
+
+export type Currency = 'EUR' | 'BGN';
+
+// Both days are included in full.
+export type Period = [Date, Date];
+
+export interface PeriodFilterProps {
+  // null means all dates; only allowAll offers it.
+  period: Period | null,
+  onChange: (period: Period | null) => void,
+  allowAll?: boolean,
+  sx?: SxProps<Theme>,
 }

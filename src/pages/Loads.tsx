@@ -1,14 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Accordion, AccordionDetails, AccordionSummary, Box, Divider, IconButton, List, ListItem, ListItemText, Tooltip, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import UploadIcon from '@mui/icons-material/Upload';
 import DownloadIcon from '@mui/icons-material/Download';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { HomeProps, Load } from '../utils/interfaces';
+import { HomeProps, Load, Period } from '../utils/interfaces';
 import { ToastContainer } from 'react-toastify';
 import { deleteLoad, getLoads } from '../services/firebaseService';
-import { formNotificationErrorMessage, showNotification } from '../utils/utils';
+import { formNotificationErrorMessage, isWithinPeriod, showNotification } from '../utils/utils';
 import Loader from '../components/Loader';
+import PeriodFilter from '../components/PeriodFilter';
 import { Timestamp } from 'firebase/firestore';
 
 
@@ -48,13 +49,20 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
   const [loadSummaries, setLoadSummaries] = useState<Map<string, Load[]>>(new Map<string, Load[]>());
   const [isFetchRunning, setIsFetchRunning] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
+  // null shows all loads.
+  const [period, setPeriod] = useState<Period | null>(null);
+
+  const visibleLoads = useMemo(
+    () => period ? loads.filter(load => isWithinPeriod(load.date.toDate(), period)) : loads,
+    [loads, period],
+  );
 
   useEffect(() => {
     fetchSells();
   }, []);
 
   useEffect(() => {
-    const grouped = loads.reduce((acc, load) => {
+    const grouped = visibleLoads.reduce((acc, load) => {
         const dateKey = load.date.toDate().toDateString();
         if (!acc.has(dateKey)) {
             acc.set(dateKey, []);
@@ -63,7 +71,7 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
         return acc;
         }, new Map<string, Load[]>());
     setLoadSummaries(grouped);
-  }, [loads]);
+  }, [visibleLoads]);
 
   const fetchSells = async () => {
     setIsFetchRunning(true);
@@ -117,6 +125,12 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
                 <Typography variant="h4" component="h1" sx={{ textAlign: 'center', mb: 2 }}>
                     Зареждания на стока
                 </Typography>
+                <PeriodFilter period={period} onChange={setPeriod} allowAll sx={{ mb: 3 }} />
+                {!isFetchRunning && visibleLoads.length === 0 && (
+                    <Typography sx={{ textAlign: 'center', color: 'text.secondary', py: 4 }}>
+                        {period ? 'Няма зареждания за избрания период.' : 'Няма зареждания.'}
+                    </Typography>
+                )}
                 {Array.from(loadSummaries.entries()).map(([date, loads]) => (
                     <Accordion key={date} sx={{borderRadius: '10px', mb: 1}}>
                         <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{border: 'none'}}>

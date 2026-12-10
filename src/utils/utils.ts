@@ -1,6 +1,7 @@
 import { toast } from "react-toastify";
 import { ERROR_MESSAGES_NOTIFICATIONS } from "./constants"
-import { Item } from "./interfaces";
+import { endOfDay, isSameDay, startOfDay } from "date-fns";
+import { Item, Period } from "./interfaces";
 
 export const formNotificationErrorMessage = (error: any) => {
     switch(true) {
@@ -73,4 +74,19 @@ export const showNotification = (type: string, message: string) => {
             });
             break;
     }
+}
+
+export const isWithinPeriod = (date: Date, [from, to]: Period) => {
+    return date >= startOfDay(from) && date <= endOfDay(to);
+}
+
+const formatDay = (date: Date) => date.toLocaleDateString('bg-BG', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+});
+
+// "10.12.2026" for one day, "01.12.2026 – 10.12.2026" for a range.
+export const formatPeriod = ([from, to]: Period) => {
+    return isSameDay(from, to) ? formatDay(from) : `${formatDay(from)} – ${formatDay(to)}`;
 }

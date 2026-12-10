@@ -21,3 +21,6 @@ export const ERROR_MESSAGES_NOTIFICATIONS = {
     imageAlreadyExist: "Тази снимка вече съществува.",
     imageNotSelected: "Не е избрана снимка."
 }
+
+// The fixed rate at which Bulgaria joined the euro. Amounts in the database are in euro.
+export const BGN_PER_EUR = 1.95583;
