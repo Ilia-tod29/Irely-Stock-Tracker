@@ -12,6 +12,7 @@ import { getCookie, setCookie } from './utils/utils';
 import Sells from './pages/ Sells';
 import Loads from './pages/Loads';
 import Archive from './pages/Archive';
+import PriceList from './pages/PriceList';
 import { CurrencyProvider } from './context/CurrencyContext';
 
 const App: React.FC = () => {
@@ -67,6 +68,7 @@ const AppContent: React.FC = () => {
         {isLoggedIn ? (
             <>
               <Route path="/" element={<Home user={user}/>} />
+              <Route path="/price-list" element={<PriceList />} />
               <Route path="/sells" element={<Sells user={user} />} />
               <Route path="/reports" element={<Reports user={user} />} />
               {user.isAdmin && (

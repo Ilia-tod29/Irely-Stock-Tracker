@@ -22,5 +22,8 @@ export const ERROR_MESSAGES_NOTIFICATIONS = {
     imageNotSelected: "Не е избрана снимка."
 }
 
+// The "Няма снимка" placeholder for items without their own photo. The image picker always lists it first.
+export const UNKNOWN_IMAGE_URL = 'https://raw.githubusercontent.com/Ilia-tod29/Irely-Stock-Tracker/main/public/products/unknown.png';
+
 // The fixed rate at which Bulgaria joined the euro. Amounts in the database are in euro.
 export const BGN_PER_EUR = 1.95583;

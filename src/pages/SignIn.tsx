@@ -102,11 +102,11 @@ const SignIn: React.FC<DefaultProps> = ({ user, setUser }) => {
           helperText={errorMessages.passwordErrorMessage}
         />
         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-          <Button type="submit" variant="contained" color="primary" onClick={handleSubmit}>
-            Влез
-          </Button>
           <Button type="button" variant="outlined" color="error" onClick={handleClear}>
             Изчисти
+          </Button>
+          <Button type="submit" variant="contained" color="primary" onClick={handleSubmit}>
+            Влез
           </Button>
         </Box>
         <ToastContainer />

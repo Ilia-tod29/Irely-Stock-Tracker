@@ -4,7 +4,7 @@ import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import { Image, Item, ItemFormProps } from '../utils/interfaces';
 import ImageSelector from '../components/ImageSelector';
 import {  getImages } from '../services/firebaseService';
-import { ERROR_MESSAGES } from '../utils/constants';
+import { ERROR_MESSAGES, UNKNOWN_IMAGE_URL } from '../utils/constants';
 import CloseIcon from '@mui/icons-material/Close';
 import { getDefaultItem, showNotification } from '../utils/utils';
 import { useCurrency } from '../context/CurrencyContext';
@@ -27,6 +27,12 @@ const formStyle = {
 
 // Rounds to cents and drops trailing zeros, the way a number input shows its value.
 const toPriceInput = (amount: number) => String(Math.round(amount * 100) / 100);
+
+const isUnknownImage = (image: Image) => image.url.trim() === UNKNOWN_IMAGE_URL;
+
+// Newest first, but the "Няма снимка" placeholder stays on top however many photos come after it.
+const byUnknownThenNewest = (a: Image, b: Image) =>
+    Number(isUnknownImage(b)) - Number(isUnknownImage(a)) || b.uploadTime.seconds - a.uploadTime.seconds;
 
 const ItemForm: React.FC<ItemFormProps> = ({ 
     formName,
@@ -78,7 +84,7 @@ const ItemForm: React.FC<ItemFormProps> = ({
 
     const fetchImages = async () => {
         const dbImages = await getImages();
-        setAvailableImages(dbImages.sort((a, b) => b.uploadTime.seconds - a.uploadTime.seconds));
+        setAvailableImages(dbImages.sort(byUnknownThenNewest));
     }
 
     // const onDrop = (acceptedFiles: File[]) => {
