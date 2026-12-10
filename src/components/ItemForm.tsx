@@ -5,9 +5,8 @@ import { Image, Item, ItemFormProps } from '../utils/interfaces';
 import ImageSelector from '../components/ImageSelector';
 import {  getImages } from '../services/firebaseService';
 import { ERROR_MESSAGES } from '../utils/constants';
-import { ToastContainer } from 'react-toastify';
 import CloseIcon from '@mui/icons-material/Close';
-import { showNotification } from '../utils/utils';
+import { getDefaultItem, showNotification } from '../utils/utils';
 import { useCurrency } from '../context/CurrencyContext';
 
 const formStyle = { 
@@ -32,6 +31,7 @@ const toPriceInput = (amount: number) => String(Math.round(amount * 100) / 100);
 const ItemForm: React.FC<ItemFormProps> = ({ 
     formName,
     defaultItem,
+    resetItem = getDefaultItem(),
     submitData,
     handleClose,
 }) => {
@@ -109,12 +109,12 @@ const ItemForm: React.FC<ItemFormProps> = ({
     }
 
     const handleClear = () => {
-        setSelectedImage(null);
-        setItemName('');
-        setWarehouseCapacity('0');
-        setPrice('0');
-        setPriceEur(0);
-        setSerialNumber('0');
+        setSelectedImage(resetItem.image !== '' ? resetItem.image : null);
+        setItemName(resetItem.name);
+        setWarehouseCapacity(String(resetItem.warehouseCapacity));
+        setPrice(toPriceInput(fromEur(resetItem.price)));
+        setPriceEur(resetItem.price);
+        setSerialNumber(String(resetItem.serialNumber));
         setErrors({
             image: false,
             itemName: false,
@@ -269,7 +269,6 @@ const ItemForm: React.FC<ItemFormProps> = ({
                     Изчисти
                 </Button>
             </Box>
-            <ToastContainer />
         </Box>
     );
 };

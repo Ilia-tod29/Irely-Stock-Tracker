@@ -109,6 +109,14 @@ export const getArchivedItems: () => Promise<Item[]> = async () => {
     return items.filter(item => item.isArchived);
 };
 
+// The number after the highest serial number in use. Archived items count too,
+// so restoring one never gives two items the same number.
+export const getNextSerialNumber = async () => {
+    const items = await getAllItems();
+    const serialNumbers = items.map(item => item.serialNumber).filter(Number.isFinite);
+    return serialNumbers.length === 0 ? 1 : Math.floor(Math.max(...serialNumbers)) + 1;
+};
+
 export const updateItem = async (item: Item) => {
     try {
         const itemRef = doc(db, 'Items', item.id);

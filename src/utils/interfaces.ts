@@ -35,6 +35,8 @@ export interface ImageSelectorProps {
 export interface ItemFormProps {
   formName: string,
   defaultItem: Item,
+  // What "Изчисти" and a submit reset the form to. Without it, the form empties.
+  resetItem?: Item,
   submitData: (item: Item) => void,
   handleClose: (() => void) | undefined,
 }
