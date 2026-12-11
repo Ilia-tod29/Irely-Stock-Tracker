@@ -1,20 +1,20 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Box, Typography, Accordion, AccordionSummary, AccordionDetails, List, ListItem, ListItemText, Button, TextField, Modal, Divider, IconButton } from '@mui/material';
+import { Box, Typography, AccordionSummary, AccordionDetails, List, ListItem, ListItemText, Button, TextField, Modal, Divider, IconButton } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { addReport, deleteReport, getReports, getSells } from '../services/firebaseService';
 import { Report, Sell, HomeProps, Period } from '../utils/interfaces';
-import { generateReport } from '../services/reportsService';
+import { generateReport, getSellsForReport } from '../services/reportsService';
 import DatePicker from 'react-datepicker';
 import DeleteIcon from '@mui/icons-material/Delete';
 import 'react-datepicker/dist/react-datepicker.css';
 import CalendarHeader from '../components/CalendarHeader';
 import { ToastContainer } from 'react-toastify';
-import { Timestamp } from 'firebase/firestore';
 import { formNotificationErrorMessage, isWithinPeriod, showNotification } from '../utils/utils';
 import Loader from '../components/Loader';
 import { useCurrency } from '../context/CurrencyContext';
 import PeriodFilter from '../components/PeriodFilter';
 import { accordionSummaryStyle } from '../utils/constants';
+import SelectableAccordion from '../components/SelectableAccordion';
 
 
 const Reports: React.FC<HomeProps> = ({ user }) => {
@@ -60,9 +60,6 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
     if (selectedDate) {
       setReportLoading(true);
       try {
-        if (selectedDate.getDate() !== new Date().getDate()) {
-          selectedDate.setHours(23, 59, 0, 0);
-        }
         const newReport = await generateReport(selectedDate, user.name);
         setGeneratedReport(newReport);
         handleOpen();
@@ -102,17 +99,8 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
     }
   }
 
-  const getSellsForDate = (date: Timestamp) => {
-    return sells.filter((sell) => {
-        const sellDate = sell.date.toDate();
-        const searchDate = date.toDate();
-        return sellDate.getDate() === searchDate.getDate() && sellDate.getTime() <= searchDate.getTime();
-    });  
-  };
-
-  const getSellsSummaryForDate = (date: Timestamp) => {
-    const sellsForTheDate = getSellsForDate(date);
-    return sellsForTheDate.reduce((acc, sell) => {
+  const getSellsSummaryForReport = (report: Report) => {
+    return getSellsForReport(sells, report).reduce((acc, sell) => {
       if (sell.price > 0) {
         acc[sell.itemName] = (acc[sell.itemName] || 0) + 1;
       } else {
@@ -192,7 +180,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
         </Box>
       </Modal>
       {visibleReports.map(report => (
-        <Accordion key={report.id} sx={{borderRadius: '10px', mb: 1}}>
+        <SelectableAccordion key={report.id} sx={{borderRadius: '10px', mb: 1}}>
           <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={accordionSummaryStyle}>
             <Box sx={{ width: '99%', display: 'flex', alignItems: 'center' }}>
               <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { flexDirection: 'column'}}}>
@@ -229,7 +217,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
             </Box>
           </AccordionSummary>
           <AccordionDetails>
-            {Object.entries(getSellsSummaryForDate(report.date)).map(([key, value]) => (
+            {Object.entries(getSellsSummaryForReport(report)).map(([key, value]) => (
               <>
                 <ListItem key={key} sx={{display:'flex', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
                     <ListItemText primary={`${key}`} sx={{display:'flex', justifyContent:'flex-start', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
@@ -238,7 +226,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
                 <Divider />
               </>
             ))}
-            <Accordion key={report.id} sx={{borderRadius: '10px', mb: 1, mt: 1}}>
+            <SelectableAccordion key={report.id} sx={{borderRadius: '10px', mb: 1, mt: 1}}>
               <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{height: '5px'}}>
                 <Typography variant="body1" component="h1" sx={{ textAlign: 'center' }}>
                     Подробности за продажбите
@@ -246,7 +234,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
               </AccordionSummary>
               <AccordionDetails>
                 <List>
-                  {getSellsForDate(report.date).map(sell => (
+                  {getSellsForReport(sells, report).map(sell => (
                     <>
                         <ListItem key={sell.id} sx={{display:'flex', justifyContent:'space-between', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
                             <ListItemText primary={`Продукт: ${sell.itemName}`} sx={{width: '25%', display:'flex', justifyContent:'flex-start', textAlign:"center", '@media (max-width: 500px)': {width: '100%', justifyContent:'left', textAlign:"left"}}}/>
@@ -262,9 +250,9 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
                   ))}
                 </List>
               </AccordionDetails>
-            </Accordion>
+            </SelectableAccordion>
           </AccordionDetails>
-        </Accordion>
+        </SelectableAccordion>
       ))}
       <Loader isLoading={isFetchRunning}></Loader>
       <ToastContainer />

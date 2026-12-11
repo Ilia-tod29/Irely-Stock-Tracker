@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Accordion, AccordionDetails, AccordionSummary, Box, Divider, IconButton, List, ListItem, ListItemText, Tooltip, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Divider, IconButton, List, ListItem, ListItemText, Tooltip, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import UploadIcon from '@mui/icons-material/Upload';
 import DownloadIcon from '@mui/icons-material/Download';
@@ -12,6 +12,7 @@ import Loader from '../components/Loader';
 import PeriodFilter from '../components/PeriodFilter';
 import { Timestamp } from 'firebase/firestore';
 import { accordionSummaryStyle } from '../utils/constants';
+import SelectableAccordion from '../components/SelectableAccordion';
 
 
 const wrapperStyle = {
@@ -128,7 +129,7 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
                     </Typography>
                 )}
                 {Array.from(loadSummaries.entries()).map(([date, loads]) => (
-                    <Accordion key={date} sx={{borderRadius: '10px', mb: 1}}>
+                    <SelectableAccordion key={date} sx={{borderRadius: '10px', mb: 1}}>
                         <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={accordionSummaryStyle}>
                             <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", alignItems: 'center' }}>
                                 <Typography>
@@ -180,7 +181,7 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
                             ))}
                             </List>
                         </AccordionDetails>
-                    </Accordion>
+                    </SelectableAccordion>
                 ))}
             </Box>
             <ToastContainer />

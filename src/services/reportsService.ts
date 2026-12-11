@@ -1,28 +1,22 @@
+import { isSameDay } from 'date-fns';
 import { Timestamp } from 'firebase/firestore';
 import { Report, Sell } from '../utils/interfaces';
 import { getSells } from './firebaseService';
 
+// The sales a report counts: those of the day it is for, made before it was issued.
+// Its profit is their sum, and the report lists them.
+export const getSellsForReport = (sells: Sell[], report: Pick<Report, 'date' | 'issueDate'>) =>
+  sells.filter(sell =>
+    isSameDay(sell.date.toDate(), report.date.toDate()) && sell.date.toMillis() <= report.issueDate.toMillis());
+
 export const generateReport = async (date: Date, user: string): Promise<Report> => {
-  try {
-    const searchDate = date.toDateString();
-    let sells: Sell[] = await getSells();
+  const sells: Sell[] = await getSells();
+  const dates = { date: Timestamp.fromDate(date), issueDate: Timestamp.now() };
 
-    sells = sells.filter((sell) => {
-        const sellDate = new Date(sell.date.seconds * 1000).toDateString();
-        return sellDate === searchDate;
-    });
-    const totalProfit = sells.reduce((sum, sell) => sum + sell.price, 0);
-
-    const report: Report = {
-      id: '',
-      date: Timestamp.fromDate(date),
-      issueDate: Timestamp.fromDate(new Date()),
-      profit: totalProfit,
-      issuedBy: user,
-    };
-
-    return report;
-  } catch (error) {
-    throw error;
-  }
+  return {
+    id: '',
+    ...dates,
+    profit: getSellsForReport(sells, dates).reduce((sum, sell) => sum + sell.price, 0),
+    issuedBy: user,
+  };
 };
