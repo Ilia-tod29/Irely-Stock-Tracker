@@ -50,17 +50,17 @@ const ItemCard: React.FC<ItemCardProps> = ({
     return (
         <Card key={item.id} {...selectableCardProps} sx={{ display: 'flex', flexDirection: 'column', width: 320, m: 3, '&:hover': { transform: 'scale(1.05)' }, transition: 'transform 0.3s', outline: isSelected ? '3px solid #41513B' : 'none', ...(user.isAdmin ? selectableCardSx : {}) }}>
             {user.isAdmin && (<Box sx={{display: "flex", justifyContent: "space-between", alignItems: "center", m: 1}}>
-                <EditItem currentItem={item} fetchItems={fetchItems}></EditItem>
-                <LoadForm buttonName='Зареди' formName='Зареди стока' currentItem={item} handler={handleLoad} />
+                <Tooltip title="Архивирай">
+                    <span>
+                        <IconButton onClick={() => archiveItem(item.id)} disabled={archiveItemLoading} sx={{ color: 'red' }}>
+                            <DeleteIcon />
+                        </IconButton>
+                    </span>
+                </Tooltip>
                 <LoadForm buttonName='Върни' formName='Върни стока към склад' currentItem={item} handler={handleUnload} />
+                <LoadForm buttonName='Зареди' formName='Зареди стока' currentItem={item} handler={handleLoad} />
                 <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <Tooltip title="Архивирай">
-                        <span>
-                            <IconButton onClick={() => archiveItem(item.id)} disabled={archiveItemLoading} sx={{ color: 'red' }}>
-                                <DeleteIcon />
-                            </IconButton>
-                        </span>
-                    </Tooltip>
+                    <EditItem currentItem={item} fetchItems={fetchItems}></EditItem>
                     <SelectCheckbox itemName={item.name} isSelected={isSelected} isSelectionActive={isSelectionActive} onToggle={() => handleToggleSelect(item.id)} />
                 </Box>
             </Box>)}
@@ -93,11 +93,11 @@ const ItemCard: React.FC<ItemCardProps> = ({
                     </Typography>
                 </Box>
                 <Box sx={{display: "flex", justifyContent: "space-between"}}>
-                    <Button variant="contained" color="primary" sx={{width:"50%"}} onClick={() => sell(item.id)} disabled={item.availableSamples <= 0 || sellLoading}>
-                    Продай
-                    </Button>
-                    <Button variant="contained" color="error" sx={{ ml: 1 }} onClick={() => undoSell(item.id)} disabled={item.availableSamples >= item.capacity || undoSellLoading}>
+                    <Button variant="contained" color="error" onClick={() => undoSell(item.id)} disabled={item.availableSamples >= item.capacity || undoSellLoading}>
                     Отмени
+                    </Button>
+                    <Button variant="contained" color="primary" sx={{width:"50%", ml: 1}} onClick={() => sell(item.id)} disabled={item.availableSamples <= 0 || sellLoading}>
+                    Продай
                     </Button>
                 </Box>
             </CardContent>

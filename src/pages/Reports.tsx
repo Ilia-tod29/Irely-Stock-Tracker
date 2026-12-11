@@ -14,6 +14,7 @@ import { formNotificationErrorMessage, isWithinPeriod, showNotification } from '
 import Loader from '../components/Loader';
 import { useCurrency } from '../context/CurrencyContext';
 import PeriodFilter from '../components/PeriodFilter';
+import { accordionSummaryStyle } from '../utils/constants';
 
 
 const Reports: React.FC<HomeProps> = ({ user }) => {
@@ -181,22 +182,20 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
                 </Box>
             )}
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mt: 4 }}>
-                <Button type="submit" variant="contained" color="primary" onClick={handleSaveReport} disabled={saveLoading}>
-                    Запази
-                </Button>
                 <Button type="button" variant="outlined" color="error" onClick={handleClose}>
                     Затвори
+                </Button>
+                <Button type="submit" variant="contained" color="primary" onClick={handleSaveReport} disabled={saveLoading}>
+                    Запази
                 </Button>
             </Box>
         </Box>
       </Modal>
       {visibleReports.map(report => (
         <Accordion key={report.id} sx={{borderRadius: '10px', mb: 1}}>
-          <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{border: 'none'}}>
-            <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { flexDirection: 'column'}}}>
-                <IconButton onClick={() => handleDelete(report.id)} disabled={deleteLoading} sx={{ color: 'red' }}>
-                    <DeleteIcon />
-                </IconButton>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={accordionSummaryStyle}>
+            <Box sx={{ width: '99%', display: 'flex', alignItems: 'center' }}>
+              <Box sx={{ flexGrow: 1, display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { flexDirection: 'column'}}}>
                 <Typography sx={{ paddingTop: '7px' }}>
                     За: {new Date(report.date.seconds * 1000).toLocaleDateString('bg-BG', {
                             weekday: 'long',
@@ -223,6 +222,10 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
                 <Typography sx={{ paddingTop: '7px' }}>
                     <strong>Печалба: {formatAmount(report.profit)}</strong>
                 </Typography>
+              </Box>
+              <IconButton onClick={() => handleDelete(report.id)} disabled={deleteLoading} sx={{ color: 'red', ml: 4, '@media (max-width: 500px)': { ml: 0 } }}>
+                  <DeleteIcon />
+              </IconButton>
             </Box>
           </AccordionSummary>
           <AccordionDetails>

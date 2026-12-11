@@ -111,11 +111,11 @@ const Archive: React.FC = () => {
         onSelectAll={() => selection.selectAll(items.map(item => item.id))}
         onClear={selection.clear}
         disabled={isBulkActionRunning}>
-        <Button variant="contained" color="success" size="small" startIcon={<RestoreIcon />} onClick={handleRestoreSelected} disabled={isBulkActionRunning}>
-          Възстанови избраните
-        </Button>
         <Button variant="contained" color="error" size="small" startIcon={<DeleteForeverIcon />} onClick={handleDeleteSelected} disabled={isBulkActionRunning}>
           Изтрий избраните
+        </Button>
+        <Button variant="contained" color="success" size="small" startIcon={<RestoreIcon />} onClick={handleRestoreSelected} disabled={isBulkActionRunning}>
+          Възстанови избраните
         </Button>
       </SelectionBar>
       <Loader isLoading={isFetchRunning}></Loader>

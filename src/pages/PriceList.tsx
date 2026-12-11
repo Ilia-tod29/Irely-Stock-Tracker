@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Typography } from '@mui/material';
+import { Box, Theme, Typography } from '@mui/material';
 import { ToastContainer } from 'react-toastify';
 import Loader from '../components/Loader';
 import { Item } from '../utils/interfaces';
@@ -7,17 +7,36 @@ import { getItems } from '../services/firebaseService';
 import { formNotificationErrorMessage, showNotification } from '../utils/utils';
 import { useCurrency } from '../context/CurrencyContext';
 
-const THUMBNAIL_SIZE = 64;
+// Smaller on a phone, so the name and the price keep their room.
+const THUMBNAIL_SIZE = { xs: 80, md: 96 };
 
-const rowStyle = {
+// One item a row on a phone; three a row on a computer.
+const listStyle = {
+  listStyle: 'none',
+  p: 0,
+  m: 0,
+  backgroundColor: 'white',
+  borderRadius: 2,
+  boxShadow: 1,
+  display: 'grid',
+  gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' },
+};
+
+// Lines between the items: between rows, and on a computer also between the three columns.
+const itemStyle = (theme: Theme) => ({
   display: 'flex',
   alignItems: 'center',
   gap: 2,
   p: 1.5,
   '& + &': { borderTop: '1px solid', borderColor: 'divider' },
-};
+  [theme.breakpoints.up('md')]: {
+    '&:nth-of-type(-n+3)': { borderTop: 'none' },
+    '&:not(:nth-of-type(3n+1))': { borderLeft: '1px solid', borderColor: 'divider' },
+  },
+});
 
-// Every item on one row each, with a small photo, its name and its price, so prices are easy to check on a phone.
+// Every item with a small photo, its name and its price, so prices are easy to check on a phone.
+// On a computer the list takes the whole width.
 const PriceList: React.FC = () => {
   const [items, setItems] = useState<Item[]>([]);
   const [isFetchRunning, setIsFetchRunning] = useState(false);
@@ -40,7 +59,7 @@ const PriceList: React.FC = () => {
   };
 
   return (
-    <Box sx={{ maxWidth: 600, mx: 'auto', px: 2, pb: 3 }}>
+    <Box sx={{ maxWidth: { xs: 600, md: 'none' }, mx: 'auto', px: { xs: 2, md: 3 }, pb: 3 }}>
       <Typography variant="h4" component="h1" sx={{ textAlign: 'center', my: 3 }}>
         Ценоразпис
       </Typography>
@@ -50,9 +69,9 @@ const PriceList: React.FC = () => {
         </Typography>
       )}
       {items.length > 0 && (
-        <Box component="ul" sx={{ listStyle: 'none', p: 0, m: 0, backgroundColor: 'white', borderRadius: 2, boxShadow: 1 }}>
+        <Box component="ul" sx={listStyle}>
           {items.map(item => (
-            <Box component="li" key={item.id} sx={rowStyle}>
+            <Box component="li" key={item.id} sx={itemStyle}>
               <Box component="img"
                 src={item.image}
                 alt=""

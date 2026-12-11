@@ -11,6 +11,7 @@ import { formNotificationErrorMessage, isWithinPeriod, showNotification } from '
 import Loader from '../components/Loader';
 import PeriodFilter from '../components/PeriodFilter';
 import { Timestamp } from 'firebase/firestore';
+import { accordionSummaryStyle } from '../utils/constants';
 
 
 const wrapperStyle = {
@@ -36,12 +37,7 @@ const iconStyle = {
     display: 'flex',
     justifyContent: 'center',
     alignItems: 'center',
-    width: '5%',
-    '@media (max-width: 500px)': {
-        width: '100%', 
-        justifyContent:'left', 
-        textAlign:"left"
-    }
+    px: 1,
 }
 
 const Loads: React.FC<HomeProps> = ({ user }) => {
@@ -133,12 +129,9 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
                 )}
                 {Array.from(loadSummaries.entries()).map(([date, loads]) => (
                     <Accordion key={date} sx={{borderRadius: '10px', mb: 1}}>
-                        <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={{border: 'none'}}>
-                            <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", '@media (max-width: 500px)': { flexDirection: 'column'}}}>
-                                <IconButton onClick={() => {handleDeleteAllForTheDay(loads)}} disabled={deleteLoading} sx={{ color: 'red' }}>
-                                    <DeleteIcon />
-                                </IconButton>
-                                <Typography sx={{ paddingTop: '7px' }}>
+                        <AccordionSummary expandIcon={<ExpandMoreIcon />} sx={accordionSummaryStyle}>
+                            <Box sx={{ width: '99%', display: 'flex', justifyContent: "space-between", alignItems: 'center' }}>
+                                <Typography>
                                     За: {new Date(date).toLocaleDateString('bg-BG', {
                                             weekday: 'long',
                                             year: 'numeric',
@@ -146,27 +139,17 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
                                             day: 'numeric'
                                         })}           
                                 </Typography>
+                                <IconButton onClick={() => {handleDeleteAllForTheDay(loads)}} disabled={deleteLoading} sx={{ color: 'red' }}>
+                                    <DeleteIcon />
+                                </IconButton>
                             </Box>
                         </AccordionSummary>
                         <AccordionDetails>
                         <List>
                             {loads.map((load: Load) => (
                                 <>
-                                    <Box sx={{display: 'flex', '@media (max-width: 500px)': { flexDirection: 'column'}}}>
-                                        {user.isAdmin && <IconButton onClick={() => handleSingleDelete(load.id)} disabled={deleteLoading} sx={{ color: 'red' }}>
-                                            <DeleteIcon />
-                                        </IconButton>}
+                                    <Box sx={{display: 'flex', alignItems: 'center'}}>
                                         <ListItem key={load.id} sx={{display:'flex', justifyContent:'space-between', '@media (max-width: 500px)': {flexDirection: 'column'} }}>
-                                            <Box sx={iconStyle}>
-                                                {load.isLoad ? 
-                                                    <Tooltip title="Зареждане" sx={{mt: 1}}>
-                                                        <UploadIcon sx={{ color: '#1876D2' }}></UploadIcon> 
-                                                    </Tooltip> : 
-                                                    <Tooltip title="Връщане към склад" sx={{mt: 1}}>
-                                                        <DownloadIcon sx={{ color: '#D3302F' }}></DownloadIcon>
-                                                    </Tooltip>
-                                                }
-                                            </Box>
                                             <ListItemText primary={`Продукт: ${load.itemName}`} sx={listItemStyle}/>
                                             <ListItemText primary={`Количество: ${load.samples}`} sx={listItemStyle} />
                                             <ListItemText primary={`${load.isLoad ? 'Зареден на' : 'Върнат на'} на: ${new Date(load.date.seconds * 1000).toLocaleString('bg-BG', {
@@ -178,6 +161,19 @@ const Loads: React.FC<HomeProps> = ({ user }) => {
                                             })}`}  sx={listItemStyle}/>
                                             <ListItemText primary={`Добавен от: ${load.recordedBy}`} sx={listItemStyle}/>
                                         </ListItem>
+                                        <Box sx={iconStyle}>
+                                            {load.isLoad ? 
+                                                <Tooltip title="Зареждане" sx={{mt: 1}}>
+                                                    <UploadIcon sx={{ color: '#1876D2' }}></UploadIcon> 
+                                                </Tooltip> : 
+                                                <Tooltip title="Връщане към склад" sx={{mt: 1}}>
+                                                    <DownloadIcon sx={{ color: '#D3302F' }}></DownloadIcon>
+                                                </Tooltip>
+                                            }
+                                        </Box>
+                                        {user.isAdmin && <IconButton onClick={() => handleSingleDelete(load.id)} disabled={deleteLoading} sx={{ color: 'red' }}>
+                                            <DeleteIcon />
+                                        </IconButton>}
                                     </Box>
                                     <Divider />
                                 </>

@@ -23,18 +23,18 @@ const ArchivedItemCard: React.FC<ArchivedItemCardProps> = ({ item, handleRestore
     return (
         <Card {...selectableCardProps} sx={{ display: 'flex', flexDirection: 'column', width: 320, m: 3, backgroundColor: '#F2F2F2', outline: isSelected ? '3px solid #41513B' : 'none', ...selectableCardSx }}>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", m: 1 }}>
-                <Tooltip title="Възстанови">
+                <Tooltip title="Изтрий окончателно">
                     <span>
-                        <IconButton onClick={() => runAction(handleRestore)} disabled={actionLoading} sx={{ color: 'green' }}>
-                            <RestoreIcon />
+                        <IconButton onClick={() => runAction(handleDelete)} disabled={actionLoading} sx={{ color: 'red' }}>
+                            <DeleteForeverIcon />
                         </IconButton>
                     </span>
                 </Tooltip>
                 <Box sx={{ display: "flex", alignItems: "center" }}>
-                    <Tooltip title="Изтрий окончателно">
+                    <Tooltip title="Възстанови">
                         <span>
-                            <IconButton onClick={() => runAction(handleDelete)} disabled={actionLoading} sx={{ color: 'red' }}>
-                                <DeleteForeverIcon />
+                            <IconButton onClick={() => runAction(handleRestore)} disabled={actionLoading} sx={{ color: 'green' }}>
+                                <RestoreIcon />
                             </IconButton>
                         </span>
                     </Tooltip>

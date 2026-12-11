@@ -268,11 +268,11 @@ const ItemForm: React.FC<ItemFormProps> = ({
                 helperText={errorMessages.priceErrorMessage}
             />
             <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Button type="submit" variant="contained" color="primary" onClick={handleSubmit} disabled={saveLoading}>
-                    Потвърди
-                </Button>
                 <Button type="button" variant="outlined" color="error" onClick={handleClear}>
                     Изчисти
+                </Button>
+                <Button type="submit" variant="contained" color="primary" onClick={handleSubmit} disabled={saveLoading}>
+                    Потвърди
                 </Button>
             </Box>
         </Box>

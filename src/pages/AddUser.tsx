@@ -180,11 +180,11 @@ const AddUser: React.FC = () => {
           </Tooltip>
         </Box>
         <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-          <Button type="submit" variant="contained" color="primary" onClick={handleSubmit}>
-            Потвърди
-          </Button>
           <Button type="button" variant="outlined" color="error" onClick={handleClear}>
             Изчисти
+          </Button>
+          <Button type="submit" variant="contained" color="primary" onClick={handleSubmit}>
+            Потвърди
           </Button>
         </Box>
         <ToastContainer />

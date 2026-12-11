@@ -58,10 +58,7 @@ const SellList: React.FC<SellListProps> = ({ user, sells, handleDelete }) => {
 
     const renderSell = (sell: Sell) => (
         <React.Fragment key={sell.id}>
-            <Box sx={{ display: 'flex', '@media (max-width: 500px)': { flexDirection: 'column' } }}>
-                {user.isAdmin && <IconButton onClick={() => deleteSell(sell.id)} disabled={deleteSellLoading} sx={{ color: 'red' }}>
-                    <DeleteIcon />
-                </IconButton>}
+            <Box sx={{ display: 'flex', alignItems: 'center' }}>
                 <ListItem sx={{ display: 'flex', justifyContent: 'space-between', '@media (max-width: 500px)': { flexDirection: 'column' } }}>
                     <ListItemText primary={`Продукт: ${sell.itemName}`} sx={listItemTextStyle} />
                     <ListItemText primary={`Продаден в: ${sell.date.toDate().toLocaleTimeString('bg-BG', {
@@ -74,6 +71,9 @@ const SellList: React.FC<SellListProps> = ({ user, sells, handleDelete }) => {
                         sx={{ ...listItemTextStyle, color: sell.price < 0 ? 'error.main' : 'inherit' }}
                     />
                 </ListItem>
+                {user.isAdmin && <IconButton onClick={() => deleteSell(sell.id)} disabled={deleteSellLoading} sx={{ color: 'red' }}>
+                    <DeleteIcon />
+                </IconButton>}
             </Box>
             <Divider />
         </React.Fragment>

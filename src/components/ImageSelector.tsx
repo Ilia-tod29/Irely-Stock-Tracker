@@ -159,11 +159,11 @@ const formStyle = {
               ))}
             </ImageList>
             <Box sx={{ mt: 2, display: 'flex', justifyContent: 'space-between' }}>
-              <Button variant="contained" color="primary" onClick={handleSelect} disabled={!selectedImage}>
-                Избери
-              </Button>
               <Button variant="contained" color="error" onClick={() => {handleDelete(selectedImage?.id)}} disabled={!selectedImage}>
                 Изтрий
+              </Button>
+              <Button variant="contained" color="primary" onClick={handleSelect} disabled={!selectedImage}>
+                Избери
               </Button>
               <Button variant="outlined" color="secondary" onClick={handleClose}>
                 Затвори
