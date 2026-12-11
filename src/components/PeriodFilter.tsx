@@ -5,6 +5,7 @@ import 'react-datepicker/dist/react-datepicker.css';
 import { bg } from 'date-fns/locale';
 import { isSameDay, startOfMonth, subDays } from 'date-fns';
 import { Period, PeriodFilterProps } from '../utils/interfaces';
+import CalendarHeader from './CalendarHeader';
 
 registerLocale('bg', bg);
 
@@ -73,6 +74,7 @@ const PeriodFilter: React.FC<PeriodFilterProps> = ({ period, onChange, allowAll 
                     onChange={handlePickerChange}
                     onCalendarClose={handlePickerClose}
                     maxDate={new Date()}
+                    renderCustomHeader={headerProps => <CalendarHeader {...headerProps} />}
                     locale="bg"
                     dateFormat="dd.MM.yyyy"
                     customInput={<TextField label="Период" size="small" sx={{ minWidth: 240 }} />}

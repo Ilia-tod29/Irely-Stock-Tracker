@@ -52,4 +52,23 @@ describe('PeriodFilter', () => {
     expect(from.getDate()).toBe(day);
     expect(isSameDay(from, to)).toBe(true);
   });
+
+  it('jumps to an earlier year from the year dropdown', () => {
+    const onChange = jest.fn();
+    const today = new Date();
+    render(<PeriodFilter period={[today, today]} onChange={onChange} />);
+
+    fireEvent.click(screen.getByLabelText('Период'));
+    const earlierYear = today.getFullYear() - 2;
+    fireEvent.change(screen.getByLabelText('Година'), { target: { value: String(earlierYear) } });
+    const fifteenth = screen.getAllByRole('option').find(cell =>
+      cell.textContent === '15' && !cell.className.includes('outside-month'));
+    fireEvent.click(fifteenth!);
+    fireEvent.keyDown(screen.getByLabelText('Период'), { key: 'Escape' });
+
+    const [from] = onChange.mock.calls[0][0];
+    expect(from.getFullYear()).toBe(earlierYear);
+    expect(from.getMonth()).toBe(today.getMonth());
+    expect(from.getDate()).toBe(15);
+  });
 });

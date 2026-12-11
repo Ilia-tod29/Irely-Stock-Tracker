@@ -4,7 +4,7 @@ import { endOfDay, startOfDay } from 'date-fns';
 import { HomeProps, Period, Sell } from '../utils/interfaces';
 import { ToastContainer } from 'react-toastify';
 import SellList from '../components/SellsList';
-import { deleteSell, getSellsInRange } from '../services/firebaseService';
+import { deleteSell, getSells, getSellsInRange } from '../services/firebaseService';
 import { formatPeriod, formNotificationErrorMessage, showNotification } from '../utils/utils';
 import { useCurrency } from '../context/CurrencyContext';
 import Loader from '../components/Loader';
@@ -30,10 +30,11 @@ const Sells: React.FC<HomeProps> = ({ user }) => {
   const [sells, setSells] = useState<Sell[]>([]);
   const [isFetchRunning, setIsFetchRunning] = useState(false);
   const { formatAmount } = useCurrency();
-  const [period, setPeriod] = useState<Period>(() => [new Date(), new Date()]);
+  // null shows sells of all dates.
+  const [period, setPeriod] = useState<Period | null>(() => [new Date(), new Date()]);
 
-  const fromTime = startOfDay(period[0]).getTime();
-  const toTime = endOfDay(period[1]).getTime();
+  const fromTime = period ? startOfDay(period[0]).getTime() : null;
+  const toTime = period ? endOfDay(period[1]).getTime() : null;
 
   useEffect(() => {
     // A slower response for an earlier period must not overwrite the current one.
@@ -41,8 +42,11 @@ const Sells: React.FC<HomeProps> = ({ user }) => {
     const fetchSells = async () => {
       setIsFetchRunning(true);
       try {
-        const sellsInPeriod = await getSellsInRange(new Date(fromTime), new Date(toTime));
-        if (isCurrent) setSells(sellsInPeriod);
+        const fetchedSells: Sell[] = fromTime !== null && toTime !== null
+          ? await getSellsInRange(new Date(fromTime), new Date(toTime))
+          // Newest first, the same as the sells of a period.
+          : (await getSells()).sort((a, b) => b.date.seconds - a.date.seconds);
+        if (isCurrent) setSells(fetchedSells);
       } catch (error) {
         if (isCurrent) showNotification('error', formNotificationErrorMessage(error));
       }
@@ -75,8 +79,7 @@ const Sells: React.FC<HomeProps> = ({ user }) => {
         <Typography variant="h4" component="h1" sx={{ textAlign: 'center', mb: 2 }}>
             Продажби
         </Typography>
-        {/* Sells have no "all" option, so the filter never reports a null period here. */}
-        <PeriodFilter period={period} onChange={(newPeriod) => newPeriod && setPeriod(newPeriod)} sx={{ mb: 3 }} />
+        <PeriodFilter period={period} onChange={setPeriod} allowAll sx={{ mb: 3 }} />
         <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2, mb: 2 }}>
             <Box sx={summaryCardStyle}>
               <Typography variant="body2" color="text.secondary">Продажби</Typography>
@@ -88,7 +91,7 @@ const Sells: React.FC<HomeProps> = ({ user }) => {
             </Box>
         </Box>
         <Typography variant="body2" color="text.secondary" sx={{ textAlign: 'center' }}>
-            {formatPeriod(period)}
+            {period ? formatPeriod(period) : 'Всички дати'}
         </Typography>
         {!isFetchRunning && <SellList user={user} sells={sells} handleDelete={handleDelete} />}
       </Box>

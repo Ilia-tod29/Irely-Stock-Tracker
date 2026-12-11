@@ -7,6 +7,7 @@ import { generateReport } from '../services/reportsService';
 import DatePicker from 'react-datepicker';
 import DeleteIcon from '@mui/icons-material/Delete';
 import 'react-datepicker/dist/react-datepicker.css';
+import CalendarHeader from '../components/CalendarHeader';
 import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
 import { formNotificationErrorMessage, isWithinPeriod, showNotification } from '../utils/utils';
@@ -130,6 +131,7 @@ const Reports: React.FC<HomeProps> = ({ user }) => {
             <DatePicker
             selected={selectedDate}
             onChange={(date) => setSelectedDate(date)}
+            renderCustomHeader={headerProps => <CalendarHeader {...headerProps} />}
             locale="bg"
             dateFormat="dd.MM.yyyy"
             customInput={<TextField label="Дата на отчета" />}
