@@ -22,8 +22,11 @@ export const ERROR_MESSAGES_NOTIFICATIONS = {
     imageNotSelected: "Не е избрана снимка."
 }
 
+// Product photos live in the repo's public/products folder on main, linked straight from GitHub.
+export const PRODUCT_PHOTOS_URL_PREFIX = 'https://raw.githubusercontent.com/Ilia-tod29/Irely-Stock-Tracker/main/public/products/';
+
 // The "Няма снимка" placeholder for items without their own photo. The image picker always lists it first.
-export const UNKNOWN_IMAGE_URL = 'https://raw.githubusercontent.com/Ilia-tod29/Irely-Stock-Tracker/main/public/products/unknown.png';
+export const UNKNOWN_IMAGE_URL = `${PRODUCT_PHOTOS_URL_PREFIX}unknown.png`;
 
 // A list entry (a report, a day of loads) that opens: its arrow on the left, so its trash can end the row.
 export const accordionSummaryStyle = {

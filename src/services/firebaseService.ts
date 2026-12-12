@@ -291,6 +291,17 @@ export const getImages = async () => {
     }
 };
 
+// Archived items count too: restoring one would bring back a broken photo.
+export const getItemsUsingImage = async (url: string): Promise<Item[]> => {
+    try {
+        const querySnapshot = await getDocs(query(collection(db, 'Items'), where('image', '==', url)));
+        return querySnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Item));
+    } catch (error) {
+        handlePermissionsDenied(error);
+        throw error;
+    }
+};
+
 export const deleteImage = async (imageId: string) => {
     try {
         const itemRef = doc(db, 'Images', imageId);

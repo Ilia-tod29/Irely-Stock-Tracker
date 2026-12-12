@@ -66,9 +66,11 @@ const ItemForm: React.FC<ItemFormProps> = ({
     const [saveLoading, setSaveLoading] = useState(false);
 
 
+    // Loads once. Adding or deleting a photo calls fetchImages itself, so the list needs no polling.
     useEffect(() => {
         fetchImages()
-    }, [availableImages]);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
 
     // When the currency changes while the form is open, show the same price in the new currency.
     useEffect(() => {
