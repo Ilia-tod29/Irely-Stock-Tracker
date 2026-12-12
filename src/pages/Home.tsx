@@ -1,17 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import CSS from "csstype";
 import ItemCard from '../components/ItemCard';
 import { Item, HomeProps, Load } from '../utils/interfaces';
 import { Button } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { addLoad, addSell, archiveItems, getItems, updateItem } from '../services/firebaseService';
-import { formNotificationErrorMessage, showNotification } from '../utils/utils';
+import { addLoad, addSell, archiveItems, getItems, updateItem, updateSerialNumbers } from '../services/firebaseService';
+import { formNotificationErrorMessage, moveItems, showNotification } from '../utils/utils';
 import { ToastContainer } from 'react-toastify';
 import { Timestamp } from 'firebase/firestore';
 import { ERROR_MESSAGES } from '../utils/constants';
 import Loader from '../components/Loader';
 import SelectionBar, { SELECTION_BAR_CLEARANCE } from '../components/SelectionBar';
 import useSelection from '../hooks/useSelection';
+import SortableCards, { SortableCard } from '../components/SortableCards';
 
 const wrapperStyle: CSS.Properties = {
     display: 'flex',
@@ -25,6 +26,7 @@ const Home: React.FC<HomeProps> = ({ user }) => {
   const [isFetchRunning, setIsFetchRunning] = useState(false);
   const [isBulkActionRunning, setIsBulkActionRunning] = useState(false);
   const selection = useSelection();
+  const heldCardWasSelected = useRef(false);
 
   useEffect(() => {
     fetchItems();
@@ -113,6 +115,49 @@ const Home: React.FC<HomeProps> = ({ user }) => {
     }
   };
 
+  // The new order shows at once; the serial numbers are saved behind it.
+  const handleMove = async (activeId: string, overId: string, groupIds: string[]) => {
+    const { items: reorderedItems, changed } = moveItems(items, activeId, overId, groupIds);
+    setItems(reorderedItems);
+    if (changed.length === 0) {
+      return;
+    }
+    try {
+      await updateSerialNumbers(changed);
+    } catch(error) {
+      showNotification('error', formNotificationErrorMessage(error));
+      fetchItems();
+    }
+  };
+
+  // A held card is selected right away. Moving it keeps it selected;
+  // letting go without moving toggles it, so holding a selected card deselects it.
+  const handleHold = (id: string) => {
+    heldCardWasSelected.current = selection.selectedIds.has(id);
+    selection.select(id);
+  };
+
+  const handleHoldRelease = (id: string) => {
+    if (heldCardWasSelected.current) {
+      selection.deselect([id]);
+    }
+  };
+
+  const renderCard = (item: Item) => (
+    <ItemCard
+      user={user}
+      item={item}
+      handleSell={handleSell}
+      handleUndoSale={handleUndoSale}
+      handleLoad={handleLoad}
+      handleUnload={handleUnload}
+      handleArchive={handleArchive}
+      fetchItems={fetchItems}
+      isSelected={selection.selectedIds.has(item.id)}
+      isSelectionActive={selection.selectedIds.size > 0}
+      handleToggleSelect={selection.toggle} />
+  );
+
   const handleLoad = async (item: Item, capacity: number, resetMaxCapacity: boolean, handleClose: () => void) => {
     if (capacity < 0) {
       showNotification('error', ERROR_MESSAGES.invalidNumber);
@@ -192,21 +237,25 @@ const Home: React.FC<HomeProps> = ({ user }) => {
   }
 
   return (
-    <div style={{ ...wrapperStyle, paddingBottom: selection.selectedIds.size > 0 ? SELECTION_BAR_CLEARANCE : 0 }}>
-      {items.map(item => (
-        <ItemCard key={item.id} 
-        user={user}
-        item={item} 
-        handleSell={handleSell} 
-        handleUndoSale={handleUndoSale}
-        handleLoad={handleLoad}
-        handleUnload={handleUnload}
-        handleArchive={handleArchive}
-        fetchItems={fetchItems}
-        isSelected={selection.selectedIds.has(item.id)}
-        isSelectionActive={selection.selectedIds.size > 0}
-        handleToggleSelect={selection.toggle} />
-      ))}
+    <div style={{ paddingBottom: selection.selectedIds.size > 0 ? SELECTION_BAR_CLEARANCE : 0 }}>
+      <SortableCards
+        ids={items.map(item => item.id)}
+        selectedIds={selection.selectedIds}
+        disabled={!user.isAdmin}
+        onMove={handleMove}
+        onHold={handleHold}
+        onHoldRelease={handleHoldRelease}
+        renderOverlay={id => {
+          const item = items.find(item => item.id === id);
+          return item && renderCard(item);
+        }}
+        sx={wrapperStyle}>
+        {items.map(item => (
+          <SortableCard key={item.id} id={item.id}>
+            {renderCard(item)}
+          </SortableCard>
+        ))}
+      </SortableCards>
       {user.isAdmin && (
         <SelectionBar
           selectedCount={selection.selectedIds.size}

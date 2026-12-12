@@ -162,6 +162,12 @@ export const restoreItems = async (itemIds: string[]) => {
     await writeItemsInBatches(itemIds, (batch, itemRef) => batch.update(itemRef, { isArchived: false, archivedAt: deleteField(), archivedBy: deleteField() }));
 };
 
+// Only the serial number changes, so a write here never undoes a sale or load saved in the meantime.
+export const updateSerialNumbers = async (items: Pick<Item, 'id' | 'serialNumber'>[]) => {
+    const serialNumbers = new Map(items.map(item => [item.id, item.serialNumber]));
+    await writeItemsInBatches(Array.from(serialNumbers.keys()), (batch, itemRef) => batch.update(itemRef, { serialNumber: serialNumbers.get(itemRef.id) }));
+};
+
 export const deleteItems = async (itemIds: string[]) => {
     await writeItemsInBatches(itemIds, (batch, itemRef) => batch.delete(itemRef));
 };

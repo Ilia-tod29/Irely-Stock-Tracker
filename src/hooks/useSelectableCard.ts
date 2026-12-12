@@ -1,12 +1,12 @@
 import React, { useRef } from 'react';
 
-const LONG_PRESS_MS = 500;
-const MOVE_TOLERANCE_PX = 10;
+export const LONG_PRESS_MS = 500;
+export const MOVE_TOLERANCE_PX = 10;
 const INTERACTIVE_SELECTOR = 'button, a, input, textarea, [role="button"]';
 
 // Events from the card's modals (edit/load forms) bubble to the card through React portals,
 // so only react to events on the card itself, and never to taps on its buttons or checkbox.
-const isPlainCardTarget = (event: React.SyntheticEvent) => {
+export const isPlainCardTarget = (event: React.SyntheticEvent) => {
   const target = event.target as Element;
   return event.currentTarget.contains(target) && !target.closest(INTERACTIVE_SELECTOR);
 };
@@ -15,14 +15,25 @@ const isPlainCardTarget = (event: React.SyntheticEvent) => {
  * Selection gestures for a card, returned as props to spread on it:
  * - touch: a long press toggles the card (with a mouse, the checkbox shows on hover instead);
  * - while anything is selected, a tap or click on the card toggles it.
+ * Pass longPress: false when something else handles the long press, as the sortable cards on Home do.
  */
-const useSelectableCard = (enabled: boolean, isSelectionActive: boolean, onToggle: () => void) => {
+const useSelectableCard = (enabled: boolean, isSelectionActive: boolean, onToggle: () => void, { longPress = true } = {}) => {
   const timer = useRef<number>();
   const startPoint = useRef({ x: 0, y: 0 });
   const longPressFired = useRef(false);
 
   if (!enabled) {
     return {};
+  }
+
+  const onClick = (event: React.MouseEvent) => {
+    if (isSelectionActive && isPlainCardTarget(event)) {
+      onToggle();
+    }
+  };
+
+  if (!longPress) {
+    return { onClick };
   }
 
   const cancelTimer = () => {
@@ -72,11 +83,7 @@ const useSelectableCard = (enabled: boolean, isSelectionActive: boolean, onToggl
         event.stopPropagation();
       }
     },
-    onClick: (event: React.MouseEvent) => {
-      if (isSelectionActive && isPlainCardTarget(event)) {
-        onToggle();
-      }
-    },
+    onClick,
   };
 };
 

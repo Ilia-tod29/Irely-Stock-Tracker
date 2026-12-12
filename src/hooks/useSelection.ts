@@ -15,6 +15,8 @@ const useSelection = () => {
     });
   };
 
+  const select = (id: string) => setSelectedIds(prevIds => prevIds.has(id) ? prevIds : new Set(prevIds).add(id));
+
   const selectAll = (ids: string[]) => setSelectedIds(new Set(ids));
 
   const clear = () => setSelectedIds(new Set());
@@ -23,7 +25,7 @@ const useSelection = () => {
     setSelectedIds(prevIds => new Set(Array.from(prevIds).filter(id => !ids.includes(id))));
   };
 
-  return { selectedIds, toggle, selectAll, clear, deselect };
+  return { selectedIds, toggle, select, selectAll, clear, deselect };
 };
 
 export default useSelection;

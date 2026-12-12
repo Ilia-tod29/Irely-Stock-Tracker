@@ -22,7 +22,8 @@ const ItemCard: React.FC<ItemCardProps> = ({
         isSelectionActive,
         handleToggleSelect,
     }) => {
-    const selectableCardProps = useSelectableCard(user.isAdmin, isSelectionActive, () => handleToggleSelect(item.id));
+    // On Home a long press picks the card up to move it, so SortableCards handles it instead.
+    const selectableCardProps = useSelectableCard(user.isAdmin, isSelectionActive, () => handleToggleSelect(item.id), { longPress: false });
     const { formatAmount } = useCurrency();
     
     const [sellLoading, setSellLoading] = useState(false);

@@ -114,6 +114,28 @@ export interface SelectCheckboxProps {
   onToggle: () => void,
 }
 
+export interface SortableCardsProps {
+  ids: string[],
+  // Dragging one of these brings the others along.
+  selectedIds: Set<string>,
+  disabled: boolean,
+  // The dragged card was dropped on the place of overId; groupIds are the cards it brought along.
+  onMove: (activeId: string, overId: string, groupIds: string[]) => void,
+  // Touch only: a card was held long enough to be picked up.
+  onHold: (id: string) => void,
+  // Touch only: a held card was let go without being moved.
+  onHoldRelease: (id: string) => void,
+  // The card that follows the pointer while one is dragged.
+  renderOverlay: (id: string) => ReactNode,
+  sx?: SxProps<Theme>,
+  children: ReactNode,
+}
+
+export interface SortableCardProps {
+  id: string,
+  children: ReactNode,
+}
+
 export interface SelectionBarProps {
   selectedCount: number,
   totalCount: number,
