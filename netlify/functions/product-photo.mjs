@@ -8,8 +8,16 @@
 // Commits say [skip netlify], so a photo does not start a new deploy. The app links photos on
 // raw.githubusercontent.com, which serves them straight from main.
 
-import { randomUUID } from 'node:crypto';
+import { randomUUID, webcrypto } from 'node:crypto';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
+
+// Netlify runs functions on the site's build Node version, set in .nvmrc. Node 18, which the site
+// used before, has no global crypto, and jose needs it to check the token: every upload failed with
+// "crypto is not defined". This keeps uploads working if a function ever runs on 18 again.
+// jose looks crypto up only when called, so setting it here is in time.
+if (!globalThis.crypto) {
+    globalThis.crypto = webcrypto;
+}
 
 const REPO = 'Ilia-tod29/Irely-Stock-Tracker';
 const BRANCH = 'main';

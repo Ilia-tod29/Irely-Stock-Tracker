@@ -1,46 +1,84 @@
-# Getting Started with Create React App
+# Irely Stock Tracker
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Приложение за наличности, продажби, зареждания и отчети. Направено е с React (Create React App) и Firebase (вход и база Firestore). Хоства се в Netlify. Снимките на продуктите стоят в това repo, в `public/products/`.
 
-## Available Scripts
+## Първоначална настройка
 
-In the project directory, you can run:
+1. Инсталирай [Node.js](https://nodejs.org/) 24. Версията е записана в `.nvmrc`. Netlify я ползва и за build-а, и за функцията. С [nvm](https://github.com/nvm-sh/nvm) е достатъчно `nvm use`.
+2. Инсталирай зависимостите:
+   ```
+   npm install
+   ```
+3. Създай файл `.env` в главната папка. Той е в `.gitignore` и не се commit-ва.
+   ```
+   REACT_APP_TRACKER_FIREBASE_API_KEY=...
+   REACT_APP_TRACKER_FIREBASE_AUTH_DOMAIN=...
+   REACT_APP_TRACKER_FIREBASE_PROJECT_ID=...
+   REACT_APP_TRACKER_FIREBASE_STORAGE_BUCKET=...
+   REACT_APP_TRACKER_FIREBASE_MESSAGING_SENDER_ID=...
+   REACT_APP_TRACKER_FIREBASE_APP_ID=...
+   REACT_APP_TRACKER_FIREBASE_MEASURMENT_ID=...
+   GITHUB_PHOTOS_TOKEN=github_pat_...
+   ```
+   - Стойностите за Firebase са във Firebase Console → Project settings → Your apps.
+   - `GITHUB_PHOTOS_TOKEN` е нужен само за качване на снимки. Как се прави е описано в [GitHub токен за снимките](#github-токен-за-снимките).
+   - **Токенът никога не трябва да започва с `REACT_APP_`.** Всичко с този префикс се вгражда в JavaScript-а на сайта и се вижда от всеки.
 
-### `npm start`
+## Пускане локално
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```
+npm run dev
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+Отвори **http://localhost:8888**. Командата пуска приложението през Netlify CLI, заедно с функцията за качване на снимки. Тя чете `.env` автоматично. Отваряй 8888, а не 3000: на 3000 работи само React и качването дава грешка.
 
-### `npm test`
+Ако не ти трябва качване на снимки, може и само с React:
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+npm start
+```
 
-### `npm run build`
+Тогава отвори http://localhost:3000.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+**Внимание:** локалното приложение ползва истинската база и истинския `main` в GitHub. Всичко, което добавиш или изтриеш локално, се променя и на сайта.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Тестове
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+```
+npm test -- --watchAll=false   # тестовете на React
+npm run test:functions         # тестовете на функцията за снимки
+```
 
-### `npm run eject`
+## Deploy
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+Сайтът е в Netlify и се deploy-ва от `main`. Променливите от `.env` се настройват в Netlify → Site configuration → Environment variables:
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+| Променлива | Deploy contexts | Scopes |
+|---|---|---|
+| `REACT_APP_TRACKER_FIREBASE_*` | всички | Builds и Functions |
+| `GITHUB_PHOTOS_TOKEN` | **само Production** | само Functions |
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+- `REACT_APP_` променливите не са тайни: те и без това са в JavaScript-а на сайта. Затова **не** ги отбелязвай като „Contains secret values“. Netlify ще спре deploy-а, ако намери стойност на тайна в build-а.
+- `GITHUB_PHOTOS_TOKEN` е тайна. Не го давай на Deploy Previews: те пускат код от pull request-и, които още не са merge-нати.
+- Netlify дава нова или променена стойност на функцията само при следващ deploy.
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+## Снимки на продуктите
 
-## Learn More
+Снимките стоят в `public/products/` и приложението ги показва от `https://raw.githubusercontent.com/Ilia-tod29/Irely-Stock-Tracker/main/public/products/...`.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- **Качване:** „Избиране на снимка“ → „Качи от устройството“. Браузърът смалява снимката до 1200px JPEG. После функцията `netlify/functions/product-photo.mjs` я commit-ва в `main`. Само администратор може да качва.
+- **Изтриване:** „Изтрий“ маха снимката от списъка и трие файла от GitHub. Не позволява изтриване, ако някой артикул (включително архивиран) използва снимката.
+- Тези commit-и съдържат `[skip netlify]` и не пускат нов deploy.
+- **Преди push винаги прави `git pull`,** защото функцията прави commit-и в `main`.
+- Снимки в HEIC (iPhone) Chrome на компютър не може да отвори. На телефона Safari ги превръща в JPEG сам.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### GitHub токен за снимките
+
+1. Влез в GitHub като **Ilia-tod29** и отвори https://github.com/settings/personal-access-tokens/new.
+2. Попълни **Token name** (например `Irely снимки (Netlify)`) и **Expiration** (например 1 година).
+3. Избери **Resource owner:** Ilia-tod29, **Repository access:** Only select repositories → `Irely-Stock-Tracker`.
+4. Отвори **Permissions → Repository permissions** и задай **Contents:** Read and write. Нищо друго не е нужно.
+5. Натисни **Generate token** и копирай токена. GitHub го показва само веднъж.
+6. Сложи го в Netlify (виж [Deploy](#deploy)) и, ако качваш и локално, в `.env`. Добре е за локалното ползване да има отделен токен. Така ако единият изтече или трябва да се спре, другият продължава да работи.
+
+Когато токенът изтече, качването дава грешка „GitHub не прие промяната“. Тогава направи нов и го смени в Netlify и в `.env`.

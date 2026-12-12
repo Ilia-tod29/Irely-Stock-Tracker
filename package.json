@@ -33,6 +33,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "dev": "npx -y netlify-cli dev",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "test:functions": "node --test netlify/tests/product-photo.test.mjs",

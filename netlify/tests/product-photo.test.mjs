@@ -4,6 +4,7 @@
 
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { webcrypto } from 'node:crypto';
 import { generateKeyPair, exportJWK, SignJWT } from 'jose';
 
 const PROJECT_ID = 'test-project';
@@ -13,6 +14,11 @@ const JPEG = Buffer.from([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3, 4]).toString('base64'
 
 process.env.GITHUB_PHOTOS_TOKEN = 'test-github-token';
 process.env.REACT_APP_TRACKER_FIREBASE_PROJECT_ID = PROJECT_ID;
+
+// Node 18, which the site once ran functions on, has no global crypto. The tests start without it,
+// so they pass only if the function provides it itself.
+delete globalThis.crypto;
+const { default: handler } = await import('../functions/product-photo.mjs');
 
 const { privateKey, publicKey } = await generateKeyPair('RS256');
 const jwks = { keys: [{ ...(await exportJWK(publicKey)), kid: 'test-key', alg: 'RS256', use: 'sig' }] };
@@ -68,8 +74,6 @@ globalThis.fetch = async (input, init = {}) => {
     throw new Error(`Unexpected fetch: ${url}`);
 };
 
-const { default: handler } = await import('../functions/product-photo.mjs');
-
 const call = async (method, body, token) => {
     const headers = { 'Content-Type': 'application/json' };
     if (token) {
@@ -87,6 +91,10 @@ beforeEach(() => {
     users = { 'admin@example.com': { isAdmin: true }, 'seller@example.com': { isAdmin: false } };
     githubFiles = new Set(['public/products/photo-01.jpg', 'public/products/unknown.png']);
     githubCalls = [];
+});
+
+test('provides crypto on Node 18, which has none', () => {
+    assert.equal(globalThis.crypto, webcrypto);
 });
 
 test('rejects a request without a token', async () => {

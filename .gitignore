@@ -26,3 +26,6 @@ yarn-error.log*
 
 # backups written by scripts/migrate-prices-to-eur.mjs
 price-migration-backup-*.json
+
+# Local Netlify folder
+.netlify
